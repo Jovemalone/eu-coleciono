@@ -16,7 +16,9 @@
   .brand { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; }
   .brand .logo { width: 96px; height: 96px; border-radius: 22px; flex-shrink: 0; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
   @media (max-width: 480px) { .brand .logo { width: 72px; height: 72px; border-radius: 18px; } .brand h1 { font-size: 1.45rem; } }
-  .busca-topo { width: 100%; padding: 13px 14px; font-size: 1.05rem; margin-bottom: 14px; border-radius: 12px; }
+  .busca-linha { display: flex; gap: 8px; margin-bottom: 14px; }
+  .busca-topo { flex: 1; min-width: 0; padding: 13px 14px; font-size: 1.05rem; border-radius: 12px; }
+  .btn-buscar { background: #ffd54a; color: #111; padding: 13px 18px; font-size: 1rem; white-space: nowrap; flex-shrink: 0; }
   .brand h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; margin: 0; background: linear-gradient(90deg, #ffe082, #ffd54a 55%, #ffb300); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .brand .sub { color: #bbb; font-size: .9rem; margin: 2px 0 0; }
   .totais { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -94,7 +96,10 @@
     </div>
   </div>
 
-  <input id="busca" class="busca-topo" type="search" placeholder="🔍 Buscar na sua coleção...">
+  <div class="busca-linha">
+    <input id="busca" class="busca-topo" type="search" placeholder="🔍 Buscar na sua coleção...">
+    <button class="btn-buscar" id="btnBuscar" type="button">Buscar</button>
+  </div>
 
   <div class="totais">
     <div class="tot"><b id="tTotal">0</b><span>itens no total</span></div>
@@ -553,6 +558,9 @@
   });
 
   $("busca").addEventListener("input", renderLista);
+  function irParaResultados() { renderLista(); $("busca").blur(); document.getElementById("lista").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  $("btnBuscar").addEventListener("click", irParaResultados);
+  $("busca").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); irParaResultados(); } });
   $("filtrosGrupo").addEventListener("click", function (e) {
     var b = e.target.closest(".chip");
     if (!b) return;
