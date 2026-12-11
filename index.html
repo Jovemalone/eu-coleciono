@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eu Coleciono! — Cadastre seu acervo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #121212; color: #f0f0f0; padding: 12px; max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 8px 0 2px; }
+  .sub { color: #aaa; font-size: .85rem; margin-bottom: 12px; }
+  .totais { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 480px) { .totais { grid-template-columns: repeat(3, 1fr); } }
+  .tot { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 10px; text-align: center; }
+  .tot b { display: block; font-size: 1.4rem; color: #ffd54a; }
+  .tot span { font-size: .75rem; color: #aaa; }
+  .totais2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .card { background: #1e1e1e; border: 1px solid #333; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 1.05rem; margin-bottom: 10px; }
+  label { display: block; font-size: .8rem; color: #bbb; margin: 8px 0 4px; }
+  input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 1rem; }
+  textarea { min-height: 56px; resize: vertical; }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  button { cursor: pointer; border: none; border-radius: 8px; padding: 12px 16px; font-size: 1rem; font-weight: 600; }
+  .btn-add { width: 100%; background: #ffd54a; color: #111; margin-top: 12px; }
+  .btn-sec { background: #2a2a2a; color: #fff; border: 1px solid #444; padding: 9px 12px; font-size: .9rem; }
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip { background: #2a2a2a; color: #ddd; border: 1px solid #444; border-radius: 20px; padding: 7px 13px; font-size: .9rem; font-weight: 400; }
+  .chip.on { background: #ffd54a; color: #111; border-color: #ffd54a; }
+  .item { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  .item .top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .item .titulo { font-weight: 700; font-size: 1rem; }
+  .badge { display: inline-block; font-size: .72rem; background: #333; color: #ffd54a; border-radius: 6px; padding: 3px 7px; margin: 4px 4px 0 0; white-space: nowrap; }
+  .item .meta { color: #bbb; font-size: .85rem; margin-top: 6px; line-height: 1.5; }
+  .item .acoes { display: flex; gap: 6px; margin-top: 8px; }
+  .item .acoes button { padding: 6px 10px; font-size: .82rem; background: #2a2a2a; color: #fff; border: 1px solid #444; }
+  .item .acoes button.danger { color: #ff8a80; }
+  .item .foto { width: 64px; height: 88px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+  .foto-btns { display: flex; gap: 8px; margin-top: 4px; }
+  .foto-btns .btn-sec { flex: 1; }
+  #fotoPreview { max-width: 100%; border-radius: 8px; margin-top: 8px; display: block; }
+  .vazio { text-align: center; color: #999; padding: 24px 10px; font-size: .95rem; line-height: 1.6; }
+  .falta { background: #2a1f00; border: 1px solid #6b5200; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  .falta b { color: #ffd54a; }
+  .falta .q { color: #ddd; font-size: .9rem; margin-top: 4px; }
+  .sec-title { font-size: 1rem; margin: 16px 0 8px; }
+  .grupo-titulo { font-size: 1rem; margin: 18px 0 8px; padding-bottom: 6px; border-bottom: 2px solid #ffd54a; }
+  .grupo-titulo span { color: #aaa; font-weight: 400; font-size: .85rem; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .nota { color: #888; font-size: .8rem; line-height: 1.5; margin-top: 16px; }
+  .hidden { display: none; }
+  #relatorio { display: none; }
+  body.imprimindo > *:not(#relatorio) { display: none !important; }
+  body.imprimindo { background: #fff; }
+  body.imprimindo #relatorio { display: block; color: #111; }
+  body.imprimindo #relatorio h1 { font-size: 1.3rem; margin-bottom: 4px; }
+  body.imprimindo #relatorio h2 { font-size: 1.05rem; margin: 14px 0 6px; }
+  body.imprimindo #relatorio table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: .85rem; }
+  body.imprimindo #relatorio th, body.imprimindo #relatorio td { border: 1px solid #999; padding: 5px 7px; text-align: left; }
+  body.imprimindo #relatorio th { background: #eee; }
+</style>
+</head>
+<body>
+  <h1>🗃️ Eu Coleciono!</h1>
+  <p class="sub">Cadastre seu acervo — DVDs, Blu-rays e jogos, tudo num lugar só.</p>
+
+  <div class="card" id="intro">
+    <h2>📦 O que é isso?</h2>
+    <p style="color:#ccc;font-size:.95rem;line-height:1.6;">O <b>Eu Coleciono!</b> é um catálogo gratuito pra quem coleciona filmes, séries e jogos. Sem conta, sem senha e sem cadastro: você abre o link, cadastra seus itens com foto e vê tudo organizado por plataforma, com busca e totais. Seus dados ficam salvos só no seu navegador — faça o backup em JSON de vez em quando pra não perder nada.</p>
+    <div class="tools" style="margin:12px 0 0;">
+      <button class="btn-sec" id="btnDemo">👀 Ver um exemplo</button>
+      <button class="btn-sec" id="btnZerar">🧹 Começar do zero</button>
+    </div>
+  </div>
+
+  <div class="totais">
+    <div class="tot"><b id="tTotal">0</b><span>itens no total</span></div>
+    <div class="tot"><b id="tExemplares">0</b><span>exemplares</span></div>
+    <div class="tot"><b id="tDiscos">0</b><span>discos no total</span></div>
+    <div class="tot"><b id="tCartuchos">0</b><span>cartuchos</span></div>
+    <div class="tot"><b id="tFalta">0</b><span>temporadas faltando</span></div>
+  </div>
+  <div class="totais2">
+    <div class="tot"><b id="tFilmes">0</b><span>filmes</span></div>
+    <div class="tot"><b id="tSeries">0</b><span>séries</span></div>
+    <div class="tot"><b id="tJogos">0</b><span>jogos</span></div>
+    <div class="tot"><b id="tMusicas">0</b><span>músicas</span></div>
+    <div class="tot"><b id="tConsoles">0</b><span>consoles</span></div>
+    <div class="tot"><b id="tAcessorios">0</b><span>acessórios</span></div>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">➕ Adicionar item</h2>
+    <form id="form">
+      <input type="hidden" id="editId" value="">
+      <label for="fTitulo">Título *</label>
+      <input id="fTitulo" type="text" placeholder="Ex.: Batman — O Cavaleiro das Trevas" required>
+
+      <div class="row">
+        <div>
+          <label for="fTipo">Tipo *</label>
+          <select id="fTipo">
+            <option value="filme">Filme</option>
+            <option value="serie">Série</option>
+            <option value="jogo">Jogo</option>
+            <option value="musica">Música</option>
+            <option value="console">Console</option>
+            <option value="acessorio">Acessório</option>
+          </select>
+        </div>
+        <div>
+          <label for="fFormato">Formato / Plataforma *</label>
+          <select id="fFormato"></select>
+        </div>
+      </div>
+
+      <div class="row hidden" id="linhaSerie">
+        <div>
+          <label for="fTemp">Temporada</label>
+          <input id="fTemp" type="number" min="1" placeholder="Ex.: 2">
+        </div>
+        <div>
+          <label for="fTotalTemp">Total de temporadas</label>
+          <input id="fTotalTemp" type="number" min="1" placeholder="Ex.: 5">
+        </div>
+      </div>
+
+      <div class="row">
+        <div id="campoMidia">
+          <label for="fMidia">Tipo de mídia *</label>
+          <select id="fMidia">
+            <option value="Disco">Disco</option>
+            <option value="Cartucho">Cartucho</option>
+            <option value="CD">CD</option>
+            <option value="Digital">Digital</option>
+          </select>
+        </div>
+        <div id="campoDiscos">
+          <label for="fDiscos" id="lDiscos">Nº de discos *</label>
+          <input id="fDiscos" type="number" min="1" value="1" required>
+        </div>
+        <div>
+          <label for="fQtd">Quantidade *</label>
+          <input id="fQtd" type="number" min="1" value="1" required>
+        </div>
+        <div>
+          <label for="fEstado">Estado</label>
+          <select id="fEstado">
+            <option value="Novo">Novo</option>
+            <option value="Usado (bom)" selected>Usado (bom)</option>
+            <option value="Usado (regular)">Usado (regular)</option>
+            <option value="Quero comprar">Quero comprar</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="fObs">Observações</label>
+      <textarea id="fObs" placeholder="Ex.: edição de colecionador, veio com encarte, falta a capa..."></textarea>
+
+      <label>Foto (opcional)</label>
+      <div class="foto-btns">
+        <button class="btn-sec" type="button" id="btnFotoCamera">📷 Tirar foto</button>
+        <button class="btn-sec" type="button" id="btnFotoGaleria">🖼️ Da galeria</button>
+      </div>
+      <input type="file" id="fFotoCamera" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="fFotoGaleria" accept="image/*" class="hidden">
+      <img id="fotoPreview" class="hidden" alt="Foto do item">
+      <button class="btn-sec hidden" type="button" id="btnRemoverFoto" style="margin-top:8px;">Remover foto</button>
+
+      <button class="btn-add" type="submit">Salvar item</button>
+      <button class="btn-sec hidden" type="button" id="btnCancelar" style="width:100%;margin-top:8px;">Cancelar edição</button>
+    </form>
+  </div>
+
+  <input id="busca" type="search" placeholder="🔍 Buscar por título..." style="margin-bottom:10px;">
+  <div class="filtros" id="filtrosTipo">
+    <button class="chip on" data-tipo="todos">Todos</button>
+    <button class="chip" data-tipo="filme">Filmes</button>
+    <button class="chip" data-tipo="serie">Séries</button>
+    <button class="chip" data-tipo="jogo">Jogos</button>
+    <button class="chip" data-tipo="musica">Músicas</button>
+    <button class="chip" data-tipo="console">Consoles</button>
+    <button class="chip" data-tipo="acessorio">Acessórios</button>
+  </div>
+  <div class="filtros" id="filtrosGrupo"></div>
+
+  <h3 class="sec-title">⚠️ Temporadas que faltam</h3>
+  <div id="faltas"></div>
+
+  <h3 class="sec-title">📦 Meus itens</h3>
+  <div id="lista"></div>
+
+  <div class="tools">
+    <button class="btn-sec" id="btnExport">⬇️ Backup (JSON)</button>
+    <button class="btn-sec" id="btnCSV">⬇️ Exportar CSV (Excel)</button>
+    <button class="btn-sec" id="btnPDF">📄 Relatório PDF</button>
+    <button class="btn-sec" id="btnImport">⬆️ Restaurar backup</button>
+    <input type="file" id="fileImport" accept=".json" class="hidden">
+  </div>
+
+  <p class="nota">Seus dados ficam salvos neste navegador, no aparelho onde você abrir o site — nada vai pra nenhum servidor. Abra sempre pelo mesmo navegador e faça o backup (botão acima) de vez em quando, pra não perder nada. O site funciona offline depois de carregado. As fotos são comprimidas pra ocupar pouco espaço, mas cada foto aumenta o tamanho do backup.</p>
+  <p class="nota">Eu Coleciono! — feito por um colecionador, pra colecionadores.</p>
+
+  <div id="relatorio"></div>
+
+<script>
+(function () {
+  var KEY = "eu-coleciono-v1";
+  var FORMATOS = {
+    filme: ["DVD", "Blu-ray"],
+    serie: ["DVD", "Blu-ray"],
+    jogo: ["PS3", "Xbox 360", "Xbox One", "PS4", "PS5", "Switch", "N64"],
+    musica: ["CD"],
+    console: ["PS3 Slim", "Xbox 360 Slim", "PS5 Slim", "N64", "Switch OLED", "Xbox One", "PS4", "PS2", "PSone", "Outro"],
+    acessorio: ["Kinect Xbox One", "Kinect Xbox 360", "Controle N64", "Controle PS3", "Controle PS4", "Controle PS5", "Controle Xbox 360", "Controle Xbox One", "Controle Switch", "Controle", "Outro"]
+  };
+  var NOMES_TIPO = { filme: "Filme", serie: "Série", jogo: "Jogo", musica: "Música", console: "Console", acessorio: "Acessório" };
+
+  var itens = [];
+  try { itens = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { itens = []; }
+  var filtroTipo = "todos";
+  var filtroGrupo = "todos";
+  var fotoAtual = null;
+
+  // Grupo = plataforma do item: junta jogos, console e acessórios da mesma
+  // plataforma (ex.: jogo N64 + console N64 + controle N64 = grupo "N64").
+  function grupoDe(i) {
+    var f = (i.formato || "").trim();
+    if (!f) return "Outros";
+    if (f.indexOf("Kinect ") === 0) return f.replace("Kinect ", "");
+    if (f.indexOf("Controle ") === 0) return f.replace("Controle ", "");
+    if (f === "PS3 Slim") return "PS3";
+    if (f === "Xbox 360 Slim") return "Xbox 360";
+    if (f === "PS5 Slim") return "PS5";
+    if (f === "Switch OLED") return "Switch";
+    if (f === "Outro" || f === "Controle") return "Outros";
+    return f;
+  }
+
+  function gruposPresentes() {
+    var cont = {};
+    itens.forEach(function (i) {
+      var g = grupoDe(i);
+      cont[g] = (cont[g] || 0) + 1;
+    });
+    return Object.keys(cont).sort(function (a, b) { return cont[b] - cont[a]; })
+      .map(function (g) { return { nome: g, total: cont[g] }; });
+  }
+
+  function renderChipsGrupo() {
+    var grupos = gruposPresentes();
+    if (filtroGrupo !== "todos" && !grupos.some(function (g) { return g.nome === filtroGrupo; })) filtroGrupo = "todos";
+    var html = '<button class="chip' + (filtroGrupo === "todos" ? " on" : "") + '" data-grupo="todos">Todos os grupos</button>';
+    grupos.forEach(function (g) {
+      html += '<button class="chip' + (filtroGrupo === g.nome ? " on" : "") + '" data-grupo="' + esc(g.nome) + '">' + esc(g.nome) + ' (' + g.total + ')</button>';
+    });
+    $("filtrosGrupo").innerHTML = html;
+  }
+
+  function processarFoto(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 480;
+        var w = img.width, h = img.height;
+        if (w > max || h > max) {
+          var s = Math.min(max / w, max / h);
+          w = Math.round(w * s); h = Math.round(h * s);
+        }
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        fotoAtual = cv.toDataURL("image/jpeg", 0.72);
+        var p = $("fotoPreview");
+        p.src = fotoAtual; p.classList.remove("hidden");
+        $("btnRemoverFoto").classList.remove("hidden");
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function salvar() {
+    try { localStorage.setItem(KEY, JSON.stringify(itens)); }
+    catch (e) { alert("Espaço de armazenamento cheio. Remova a foto de alguns itens ou exporte o backup e apague itens antigos."); }
+  }
+
+  function atualizarFormato() {
+    var tipo = $("fTipo").value;
+    var sel = $("fFormato");
+    sel.innerHTML = "";
+    FORMATOS[tipo].forEach(function (f) {
+      var o = document.createElement("option");
+      o.value = f; o.textContent = f; sel.appendChild(o);
+    });
+    $("linhaSerie").classList.toggle("hidden", tipo !== "serie");
+    var semMidia = (tipo === "console" || tipo === "acessorio");
+    $("campoMidia").classList.toggle("hidden", semMidia);
+    $("campoDiscos").classList.toggle("hidden", semMidia);
+    if (!semMidia) atualizarMidia();
+  }
+
+  function atualizarRotuloDiscos() {
+    var m = $("fMidia").value;
+    $("lDiscos").textContent = m === "Cartucho" ? "Nº de cartuchos *" : (m === "CD" ? "Nº de CDs *" : "Nº de discos *");
+  }
+
+  function atualizarMidia() {
+    var f = $("fFormato").value;
+    var m = (f === "Switch" || f === "N64") ? "Cartucho" : (f === "CD" ? "CD" : "Disco");
+    $("fMidia").value = m;
+    atualizarRotuloDiscos();
+  }
+
+  function totais() {
+    var total = itens.length;
+    var exemplares = itens.reduce(function (a, i) { return a + (parseInt(i.quantidade, 10) || 1); }, 0);
+    var discos = itens.reduce(function (a, i) {
+      var m = i.midia || "";
+      return (m === "Disco" || m === "CD") ? a + (parseInt(i.discos, 10) || 1) * (parseInt(i.quantidade, 10) || 1) : a;
+    }, 0);
+    var cartuchos = itens.reduce(function (a, i) {
+      return (i.midia === "Cartucho") ? a + (parseInt(i.discos, 10) || 1) * (parseInt(i.quantidade, 10) || 1) : a;
+    }, 0);
+    var filmes = itens.filter(function (i) { return i.tipo === "filme"; }).length;
+    var series = itens.filter(function (i) { return i.tipo === "serie"; }).length;
+    var jogos = itens.filter(function (i) { return i.tipo === "jogo"; }).length;
+    var musicas = itens.filter(function (i) { return i.tipo === "musica"; }).length;
+    var consoles = itens.filter(function (i) { return i.tipo === "console"; }).length;
+    var acessorios = itens.filter(function (i) { return i.tipo === "acessorio"; }).length;
+    $("tTotal").textContent = total;
+    $("tExemplares").textContent = exemplares;
+    $("tDiscos").textContent = discos;
+    $("tCartuchos").textContent = cartuchos;
+    $("tFilmes").textContent = filmes;
+    $("tSeries").textContent = series;
+    $("tJogos").textContent = jogos;
+    $("tMusicas").textContent = musicas;
+    $("tConsoles").textContent = consoles;
+    $("tAcessorios").textContent = acessorios;
+    $("tFalta").textContent = faltas().reduce(function (a, f) { return a + f.faltando.length; }, 0);
+  }
+
+  function faltas() {
+    var porSerie = {};
+    itens.forEach(function (i) {
+      if (i.tipo !== "serie" || !i.totalTemp) return;
+      var chave = i.titulo.trim().toLowerCase();
+      if (!porSerie[chave]) porSerie[chave] = { titulo: i.titulo, total: parseInt(i.totalTemp, 10), tenho: [] };
+      var t = parseInt(i.temporada, 10);
+      if (t) porSerie[chave].tenho.push(t);
+    });
+    var out = [];
+    Object.keys(porSerie).forEach(function (k) {
+      var s = porSerie[k];
+      var faltando = [];
+      for (var n = 1; n <= s.total; n++) if (s.tenho.indexOf(n) === -1) faltando.push(n);
+      if (faltando.length) out.push({ titulo: s.titulo, faltando: faltando });
+    });
+    return out.sort(function (a, b) { return a.titulo.localeCompare(b.titulo, "pt-BR"); });
+  }
+
+  function renderFaltas() {
+    var f = faltas();
+    var box = $("faltas");
+    if (!f.length) {
+      box.innerHTML = '<p class="vazio" style="padding:10px;">Nenhuma temporada faltando registrada.<br>Preencha o "Total de temporadas" nas séries pra ver o que falta aqui.</p>';
+      return;
+    }
+    box.innerHTML = f.map(function (s) {
+      return '<div class="falta"><b>' + esc(s.titulo) + '</b><div class="q">Falta a temporada ' +
+        s.faltando.map(function (n) { return "T" + n; }).join(", ") + '</div></div>';
+    }).join("");
+  }
+
+  function itemHtml(i) {
+    var linhas = [];
+    linhas.push('<span class="badge">' + esc(NOMES_TIPO[i.tipo]) + '</span>');
+    linhas.push('<span class="badge">' + esc(i.formato) + '</span>');
+    if (i.midia) linhas.push('<span class="badge">' + esc(i.midia) + '</span>');
+    if (i.tipo === "serie" && i.temporada) linhas.push('<span class="badge">Temporada ' + esc(i.temporada) + (i.totalTemp ? " de " + esc(i.totalTemp) : "") + '</span>');
+    linhas.push('<span class="badge">' + esc(i.discos || 1) + (parseInt(i.discos, 10) > 1 ? " discos" : " disco") + '</span>');
+    if ((parseInt(i.quantidade, 10) || 1) > 1) linhas.push('<span class="badge">' + esc(i.quantidade) + ' exemplares</span>');
+    var meta = "Estado: " + esc(i.estado || "—");
+    if (i.obs) meta += "<br>" + esc(i.obs);
+    var fotoHtml = i.imagem ? '<img class="foto" src="' + esc(i.imagem) + '" alt="">' : "";
+    return '<div class="item"><div class="top">' + fotoHtml + '<div><div class="titulo">' + esc(i.titulo) + '</div>' +
+      linhas.join("") + '<div class="meta">' + meta + '</div></div></div>' +
+      '<div class="acoes"><button data-editar="' + i.id + '">Editar</button>' +
+      '<button class="danger" data-excluir="' + i.id + '">Excluir</button></div></div>';
+  }
+
+  function renderLista() {
+    var q = ($("busca").value || "").trim().toLowerCase();
+    var lista = itens.filter(function (i) {
+      if (filtroTipo !== "todos" && i.tipo !== filtroTipo) return false;
+      if (filtroGrupo !== "todos" && grupoDe(i) !== filtroGrupo) return false;
+      if (q && i.titulo.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    var box = $("lista");
+    if (!lista.length) {
+      box.innerHTML = '<p class="vazio">Nenhum item encontrado.<br>Ajuste a busca ou os filtros 👆</p>';
+      return;
+    }
+    var porGrupo = {};
+    var ordem = [];
+    lista.forEach(function (i) {
+      var g = grupoDe(i);
+      if (!porGrupo[g]) { porGrupo[g] = []; ordem.push(g); }
+      porGrupo[g].push(i);
+    });
+    ordem.sort(function (a, b) { return porGrupo[b].length - porGrupo[a].length; });
+    box.innerHTML = ordem.map(function (g) {
+      var itensGrupo = porGrupo[g].sort(function (a, b) { return a.titulo.localeCompare(b.titulo, "pt-BR"); });
+      return '<h3 class="grupo-titulo">' + esc(g) + ' <span>— ' + itensGrupo.length + (itensGrupo.length === 1 ? ' item' : ' itens') + '</span></h3>' +
+        itensGrupo.map(itemHtml).join("");
+    }).join("");
+  }
+
+  function render() { totais(); renderFaltas(); renderChipsGrupo(); renderLista(); }
+
+  function limparForm() {
+    $("form").reset();
+    $("editId").value = "";
+    $("formTitle").textContent = "➕ Adicionar item";
+    $("btnCancelar").classList.add("hidden");
+    $("fDiscos").value = "1";
+    $("fQtd").value = "1";
+    fotoAtual = null;
+    $("fotoPreview").src = ""; $("fotoPreview").classList.add("hidden");
+    $("btnRemoverFoto").classList.add("hidden");
+    atualizarFormato();
+  }
+
+  $("fTipo").addEventListener("change", atualizarFormato);
+  $("fFormato").addEventListener("change", atualizarMidia);
+  $("fMidia").addEventListener("change", atualizarRotuloDiscos);
+
+  $("btnFotoCamera").addEventListener("click", function () { $("fFotoCamera").click(); });
+  $("btnFotoGaleria").addEventListener("click", function () { $("fFotoGaleria").click(); });
+  $("fFotoCamera").addEventListener("change", function (e) { processarFoto(e.target.files[0]); e.target.value = ""; });
+  $("fFotoGaleria").addEventListener("change", function (e) { processarFoto(e.target.files[0]); e.target.value = ""; });
+  $("btnRemoverFoto").addEventListener("click", function () {
+    fotoAtual = null;
+    $("fotoPreview").src = ""; $("fotoPreview").classList.add("hidden");
+    $("btnRemoverFoto").classList.add("hidden");
+  });
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var titulo = $("fTitulo").value.trim();
+    if (!titulo) return;
+    var id = $("editId").value;
+    var dados = {
+      titulo: titulo,
+      tipo: $("fTipo").value,
+      formato: $("fFormato").value,
+      midia: ($("fTipo").value === "console" || $("fTipo").value === "acessorio") ? "" : $("fMidia").value,
+      temporada: $("fTemp").value ? parseInt($("fTemp").value, 10) : null,
+      totalTemp: $("fTotalTemp").value ? parseInt($("fTotalTemp").value, 10) : null,
+      discos: parseInt($("fDiscos").value, 10) || 1,
+      quantidade: parseInt($("fQtd").value, 10) || 1,
+      estado: $("fEstado").value,
+      obs: $("fObs").value.trim(),
+      imagem: fotoAtual
+    };
+    if (id) {
+      var alvo = itens.find(function (x) { return x.id === id; });
+      if (alvo) Object.assign(alvo, dados);
+    } else {
+      dados.id = "id" + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+      itens.push(dados);
+    }
+    salvar(); limparForm(); render();
+  });
+
+  $("btnCancelar").addEventListener("click", limparForm);
+
+  $("lista").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.editar) {
+      var item = itens.find(function (x) { return x.id === b.dataset.editar; });
+      if (!item) return;
+      $("editId").value = item.id;
+      $("fTitulo").value = item.titulo;
+      $("fTipo").value = item.tipo;
+      atualizarFormato();
+      $("fFormato").value = item.formato;
+      $("fMidia").value = item.midia || "Disco";
+      atualizarRotuloDiscos();
+      $("fTemp").value = item.temporada || "";
+      $("fTotalTemp").value = item.totalTemp || "";
+      $("fDiscos").value = item.discos || 1;
+      $("fQtd").value = item.quantidade || 1;
+      $("fEstado").value = item.estado || "Usado (bom)";
+      $("fObs").value = item.obs || "";
+      fotoAtual = item.imagem || null;
+      if (fotoAtual) {
+        $("fotoPreview").src = fotoAtual; $("fotoPreview").classList.remove("hidden");
+        $("btnRemoverFoto").classList.remove("hidden");
+      } else {
+        $("fotoPreview").src = ""; $("fotoPreview").classList.add("hidden");
+        $("btnRemoverFoto").classList.add("hidden");
+      }
+      $("formTitle").textContent = "✏️ Editando item";
+      $("btnCancelar").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (b.dataset.excluir) {
+      var titulo = (itens.find(function (x) { return x.id === b.dataset.excluir; }) || {}).titulo;
+      if (confirm('Excluir "' + titulo + '" da coleção?')) {
+        itens = itens.filter(function (x) { return x.id !== b.dataset.excluir; });
+        salvar(); render();
+      }
+    }
+  });
+
+  $("busca").addEventListener("input", renderLista);
+  $("filtrosGrupo").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip");
+    if (!b) return;
+    filtroGrupo = b.dataset.grupo;
+    renderChipsGrupo();
+    renderLista();
+  });
+
+  // Itens de exemplo (fictícios, só pra mostrar como fica).
+  var DEMO = [
+    { titulo: "De Volta para o Futuro", tipo: "filme", formato: "DVD", midia: "Disco", temporada: null, totalTemp: null, discos: 1, quantidade: 1, estado: "Usado (bom)", obs: "Exemplo — pode apagar", imagem: null },
+    { titulo: "Breaking Bad", tipo: "serie", formato: "Blu-ray", midia: "Disco", temporada: 1, totalTemp: 5, discos: 3, quantidade: 1, estado: "Usado (bom)", obs: "Exemplo — pode apagar", imagem: null },
+    { titulo: "The Legend of Zelda: Breath of the Wild", tipo: "jogo", formato: "Switch", midia: "Cartucho", temporada: null, totalTemp: null, discos: 1, quantidade: 1, estado: "Usado (bom)", obs: "Exemplo — pode apagar", imagem: null },
+    { titulo: "God of War", tipo: "jogo", formato: "PS4", midia: "Disco", temporada: null, totalTemp: null, discos: 1, quantidade: 1, estado: "Usado (bom)", obs: "Exemplo — pode apagar", imagem: null },
+    { titulo: "PlayStation 2", tipo: "console", formato: "PS2", midia: "", temporada: null, totalTemp: null, discos: 1, quantidade: 1, estado: "Usado (bom)", obs: "Exemplo — pode apagar", imagem: null },
+    { titulo: "Controle sem fio", tipo: "acessorio", formato: "Controle PS4", midia: "", temporada: null, totalTemp: null, discos: 1, quantidade: 1, estado: "Usado (bom)", obs: "Exemplo — pode apagar", imagem: null }
+  ];
+
+  $("btnDemo").addEventListener("click", function () {
+    if (itens.length) {
+      if (!confirm("Você já tem itens cadastrados. Carregar o exemplo vai misturar os itens de exemplo com os seus. Continuar?")) return;
+    }
+    DEMO.forEach(function (d, idx) {
+      var copia = Object.assign({}, d);
+      copia.id = "demo" + Date.now().toString(36) + idx + Math.floor(Math.random() * 1000);
+      itens.push(copia);
+    });
+    salvar(); render();
+    window.scrollTo({ top: document.getElementById("lista").offsetTop - 10, behavior: "smooth" });
+  });
+
+  $("btnZerar").addEventListener("click", function () {
+    if (!itens.length) return;
+    if (confirm("Apagar todos os itens cadastrados neste navegador? Faça um backup antes se quiser guardar.")) {
+      itens = []; salvar(); render();
+    }
+  });
+  $("filtrosTipo").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip");
+    if (!b) return;
+    filtroTipo = b.dataset.tipo;
+    document.querySelectorAll("#filtrosTipo .chip").forEach(function (c) { c.classList.toggle("on", c === b); });
+    renderLista();
+  });
+
+  function baixar(nome, conteudo, tipo) {
+    var blob = new Blob([conteudo], { type: tipo });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  $("btnExport").addEventListener("click", function () {
+    baixar("colecao-backup.json", JSON.stringify(itens, null, 2), "application/json");
+  });
+
+  $("btnCSV").addEventListener("click", function () {
+    var linhas = [["Título", "Tipo", "Formato/Plataforma", "Mídia", "Temporada", "Total de temporadas", "Discos", "Quantidade", "Estado", "Observações"]];
+    itens.forEach(function (i) {
+      linhas.push([i.titulo, NOMES_TIPO[i.tipo], i.formato, i.midia || "", i.temporada || "", i.totalTemp || "", i.discos || 1, i.quantidade || 1, i.estado || "", i.obs || ""]);
+    });
+    var csv = linhas.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";");
+    }).join("\n");
+    baixar("colecao.csv", "\ufeff" + csv, "text/csv;charset=utf-8");
+  });
+
+  function gerarRelatorio() {
+    var data = new Date().toLocaleDateString("pt-BR");
+    var f = faltas();
+    var totalExemplares = itens.reduce(function (a, i) { return a + (parseInt(i.quantidade, 10) || 1); }, 0);
+    var totalDiscos = itens.reduce(function (a, i) {
+      var m = i.midia || "";
+      return (m === "Disco" || m === "CD") ? a + (parseInt(i.discos, 10) || 1) * (parseInt(i.quantidade, 10) || 1) : a;
+    }, 0);
+    var totalCartuchos = itens.reduce(function (a, i) {
+      return (i.midia === "Cartucho") ? a + (parseInt(i.discos, 10) || 1) * (parseInt(i.quantidade, 10) || 1) : a;
+    }, 0);
+    function contar(tipo) { return itens.filter(function (i) { return i.tipo === tipo; }).length; }
+    function tabela(tipo, tituloSecao) {
+      var lista = itens.filter(function (i) { return i.tipo === tipo; })
+        .sort(function (a, b) { return a.titulo.localeCompare(b.titulo, "pt-BR"); });
+      if (!lista.length) return "<h2>" + tituloSecao + " (0)</h2><p>Nenhum item cadastrado.</p>";
+      var rows = lista.map(function (i) {
+        var extra = (i.tipo === "serie" && i.temporada)
+          ? " — Temporada " + i.temporada + (i.totalTemp ? " de " + i.totalTemp : "") : "";
+        return "<tr><td>" + esc(i.titulo) + extra + "</td><td>" + esc(i.formato) + "</td><td>" +
+          esc(i.midia || "—") + "</td><td>" +
+          esc(i.discos || 1) + "</td><td>" + esc(i.quantidade || 1) + "</td><td>" + esc(i.estado || "—") + "</td></tr>";
+      }).join("");
+      return "<h2>" + tituloSecao + " (" + lista.length + ")</h2>" +
+        "<table><tr><th>Título</th><th>Formato</th><th>Mídia</th><th>Discos</th><th>Exemplares</th><th>Estado</th></tr>" + rows + "</table>";
+    }
+    var faltasHtml = f.length
+      ? "<h2>Temporadas que faltam</h2><ul>" + f.map(function (s) {
+          return "<li><b>" + esc(s.titulo) + "</b>: temporada " +
+            s.faltando.map(function (n) { return "T" + n; }).join(", ") + "</li>";
+        }).join("") + "</ul>"
+      : "";
+    $("relatorio").innerHTML =
+      "<h1>Eu Coleciono! — Relatório</h1><p>Gerado em " + data + "</p>" +
+      "<p><b>Total de itens:</b> " + itens.length +
+      " &nbsp;|&nbsp; <b>Exemplares:</b> " + totalExemplares +
+      " &nbsp;|&nbsp; <b>Total de discos:</b> " + totalDiscos +
+      " &nbsp;|&nbsp; <b>Cartuchos:</b> " + totalCartuchos +
+      " &nbsp;|&nbsp; <b>Filmes:</b> " + contar("filme") +
+      " &nbsp;|&nbsp; <b>Séries:</b> " + contar("serie") +
+      " &nbsp;|&nbsp; <b>Jogos:</b> " + contar("jogo") +
+      " &nbsp;|&nbsp; <b>Músicas:</b> " + contar("musica") +
+      " &nbsp;|&nbsp; <b>Consoles:</b> " + contar("console") +
+      " &nbsp;|&nbsp; <b>Acessórios:</b> " + contar("acessorio") + "</p>" +
+      faltasHtml +
+      tabela("filme", "Filmes") + tabela("serie", "Séries") + tabela("jogo", "Jogos") + tabela("musica", "Músicas") + tabela("console", "Consoles") + tabela("acessorio", "Acessórios");
+    document.body.classList.add("imprimindo");
+    window.print();
+  }
+  window.addEventListener("afterprint", function () { document.body.classList.remove("imprimindo"); });
+  $("btnPDF").addEventListener("click", gerarRelatorio);
+
+  $("btnImport").addEventListener("click", function () { $("fileImport").click(); });
+  $("fileImport").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var dados = JSON.parse(r.result);
+        if (!Array.isArray(dados)) throw new Error("formato inválido");
+        if (confirm("Restaurar backup com " + dados.length + " itens? Isso substitui o catálogo atual.")) {
+          itens = dados; salvar(); render();
+        }
+      } catch (err) { alert("Não consegui ler esse backup. Verifique se é o arquivo JSON exportado daqui."); }
+    };
+    r.readAsText(f);
+    e.target.value = "";
+  });
+
+  atualizarFormato();
+  render();
+})();
+</script>
+</body>
+</html>
