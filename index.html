@@ -76,11 +76,12 @@
   #molduraCorte { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #111; border-radius: 8px; margin-top: 8px; touch-action: none; }
   #molduraCorte img { position: absolute; max-width: none; max-height: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   #selCorte { position: absolute; border: 2px solid #ffd54a; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); cursor: move; touch-action: none; }
-  #selCorte .alca { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #ffd54a; border: 2px solid #111; touch-action: none; }
-  #selCorte .alca[data-canto="nw"] { left: -12px; top: -12px; cursor: nwse-resize; }
-  #selCorte .alca[data-canto="ne"] { right: -12px; top: -12px; cursor: nesw-resize; }
-  #selCorte .alca[data-canto="sw"] { left: -12px; bottom: -12px; cursor: nesw-resize; }
-  #selCorte .alca[data-canto="se"] { right: -12px; bottom: -12px; cursor: nwse-resize; }
+  #selCorte .alca { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: #ffd54a; border: 2px solid #111; touch-action: none; }
+  #selCorte .alca::after { content: ""; position: absolute; inset: -11px; }
+  #selCorte .alca[data-canto="nw"] { left: -16px; top: -16px; cursor: nwse-resize; }
+  #selCorte .alca[data-canto="ne"] { right: -16px; top: -16px; cursor: nesw-resize; }
+  #selCorte .alca[data-canto="sw"] { left: -16px; bottom: -16px; cursor: nesw-resize; }
+  #selCorte .alca[data-canto="se"] { right: -16px; bottom: -16px; cursor: nwse-resize; }
   .corte-dica { color: #999; font-size: .85rem; margin-top: 8px; line-height: 1.5; }
   .vazio { text-align: center; color: #999; padding: 24px 10px; font-size: .95rem; line-height: 1.6; }
   .falta { background: #2a1f00; border: 1px solid #6b5200; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
@@ -670,7 +671,19 @@
       if (alca) {
         modo = { tipo: "canto", canto: alca.dataset.canto };
       } else {
-        modo = { tipo: "mover", sx: e.clientX, sy: e.clientY, ox: sel.x, oy: sel.y };
+        var r = $("molduraCorte").getBoundingClientRect();
+        var px = e.clientX - r.left, py = e.clientY - r.top;
+        var tol = 30;
+        var cantos = [["nw", sel.x, sel.y], ["ne", sel.x + sel.w, sel.y], ["sw", sel.x, sel.y + sel.h], ["se", sel.x + sel.w, sel.y + sel.h]];
+        var perto = null;
+        for (var i = 0; i < cantos.length; i++) {
+          if (Math.abs(px - cantos[i][1]) <= tol && Math.abs(py - cantos[i][2]) <= tol) { perto = cantos[i][0]; break; }
+        }
+        if (perto) {
+          modo = { tipo: "canto", canto: perto };
+        } else {
+          modo = { tipo: "mover", sx: e.clientX, sy: e.clientY, ox: sel.x, oy: sel.y };
+        }
       }
       el.setPointerCapture(e.pointerId);
       e.preventDefault();
