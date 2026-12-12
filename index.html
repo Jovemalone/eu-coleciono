@@ -56,7 +56,7 @@
   .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 560px) { .grade { grid-template-columns: 1fr; } }
   .item { background: #1e1e1e; border: 1px solid #333; border-radius: 12px; overflow: hidden; }
-  .item .foto { width: 100%; height: 200px; object-fit: cover; display: block; }
+  .item .foto { width: 100%; height: 200px; object-fit: cover; display: block; cursor: zoom-in; }
   .item .foto-ph { width: 100%; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: #2a2a2a; }
   .item .item-body { padding: 12px; }
   .item .titulo { font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: .02em; }
@@ -68,6 +68,11 @@
   .foto-btns { display: flex; gap: 8px; margin-top: 4px; }
   .foto-btns .btn-sec { flex: 1; }
   #fotoPreview:not(.hidden) { max-width: 100%; border-radius: 8px; margin-top: 8px; display: block; }
+  .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, .92); z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+  .lightbox.aberto { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 78vh; border-radius: 10px; box-shadow: 0 8px 40px rgba(0, 0, 0, .6); cursor: default; }
+  .lb-titulo { color: #fff; margin-top: 14px; font-size: 1rem; font-weight: 600; text-align: center; text-transform: uppercase; letter-spacing: .04em; }
+  .lb-fechar { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #555; background: #222; color: #fff; font-size: 1.2rem; cursor: pointer; }
   .vazio { text-align: center; color: #999; padding: 24px 10px; font-size: .95rem; line-height: 1.6; }
   .falta { background: #2a1f00; border: 1px solid #6b5200; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
   .falta b { color: #ffd54a; }
@@ -203,6 +208,12 @@
         <button class="btn-sec" type="button" id="btnFotoCamera">📷 Tirar foto</button>
         <button class="btn-sec" type="button" id="btnFotoGaleria">🖼️ Da galeria</button>
       </div>
+      <label for="tamanhoFoto">Tamanho da foto</label>
+      <select id="tamanhoFoto">
+        <option value="320">Pequena — 320px (mais leve)</option>
+        <option value="480" selected>Média — 480px (recomendado)</option>
+        <option value="800">Grande — 800px (mais nítida)</option>
+      </select>
       <input type="file" id="fFotoCamera" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="fFotoGaleria" accept="image/*" class="hidden">
       <img id="fotoPreview" class="hidden" alt="Foto do item">
@@ -244,6 +255,12 @@
   <div id="relatorio"></div>
   </main>
 
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Foto do item">
+    <button class="lb-fechar" id="lbFechar" type="button" aria-label="Fechar foto">✕</button>
+    <img id="lbImg" alt="Foto do item ampliada">
+    <div id="lbTitulo" class="lb-titulo"></div>
+  </div>
+
 <script>
 (function () {
   var KEY = "eu-coleciono-v1";
@@ -262,6 +279,7 @@
   var filtroTipo = "todos";
   var filtroGrupo = "todos";
   var fotoAtual = null;
+  var fotoArquivo = null;
 
   // Grupo = plataforma do item: junta jogos, console e acessórios da mesma
   // plataforma (ex.: jogo N64 + console N64 + controle N64 = grupo "N64").
@@ -300,11 +318,12 @@
 
   function processarFoto(file) {
     if (!file) return;
+    fotoArquivo = file;
     var reader = new FileReader();
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var max = 480;
+        var max = parseInt($("tamanhoFoto").value, 10) || 480;
         var w = img.width, h = img.height;
         if (w > max || h > max) {
           var s = Math.min(max / w, max / h);
@@ -436,11 +455,25 @@
     if ((parseInt(i.quantidade, 10) || 1) > 1) linhas.push('<span class="badge">' + esc(i.quantidade) + ' exemplares</span>');
     var meta = "Estado: " + esc(i.estado || "—");
     if (i.obs) meta += "<br>" + esc(i.obs);
-    var fotoHtml = i.imagem ? '<img class="foto" src="' + esc(i.imagem) + '" alt="">' : '<div class="foto-ph">' + (EMOJI_TIPO[i.tipo] || "📦") + '</div>';
+    var fotoHtml = i.imagem ? '<img class="foto" src="' + esc(i.imagem) + '" alt="Foto de ' + esc(i.titulo) + '" data-id="' + i.id + '">' : '<div class="foto-ph">' + (EMOJI_TIPO[i.tipo] || "📦") + '</div>';
     return '<div class="item">' + fotoHtml + '<div class="item-body"><div class="titulo">' + esc(i.titulo) + '</div>' +
       linhas.join("") + '<div class="meta">' + meta + '</div>' +
       '<div class="acoes"><button data-editar="' + i.id + '">Editar</button>' +
       '<button class="danger" data-excluir="' + i.id + '">Excluir</button></div></div></div>';
+  }
+
+  function abrirLightbox(id) {
+    var item = itens.find(function (x) { return String(x.id) === String(id); });
+    if (!item || !item.imagem) return;
+    $("lbImg").src = item.imagem;
+    $("lbTitulo").textContent = item.titulo;
+    $("lightbox").classList.add("aberto");
+    document.body.style.overflow = "hidden";
+  }
+  function fecharLightbox() {
+    $("lightbox").classList.remove("aberto");
+    $("lbImg").src = "";
+    document.body.style.overflow = "";
   }
 
   function renderLista() {
@@ -482,6 +515,7 @@
     $("fDiscos").value = "1";
     $("fQtd").value = "1";
     fotoAtual = null;
+    fotoArquivo = null;
     $("fotoPreview").src = ""; $("fotoPreview").classList.add("hidden");
     $("btnRemoverFoto").classList.add("hidden");
   atualizarFormato();
@@ -495,8 +529,17 @@
   $("btnFotoGaleria").addEventListener("click", function () { $("fFotoGaleria").click(); });
   $("fFotoCamera").addEventListener("change", function (e) { processarFoto(e.target.files[0]); e.target.value = ""; });
   $("fFotoGaleria").addEventListener("change", function (e) { processarFoto(e.target.files[0]); e.target.value = ""; });
+  $("tamanhoFoto").addEventListener("change", function () { if (fotoArquivo) processarFoto(fotoArquivo); });
+  $("lista").addEventListener("click", function (e) {
+    var img = e.target.closest ? e.target.closest("img.foto") : null;
+    if (img && img.dataset.id) abrirLightbox(img.dataset.id);
+  });
+  $("lbFechar").addEventListener("click", fecharLightbox);
+  $("lightbox").addEventListener("click", function (e) { if (e.target === this) fecharLightbox(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecharLightbox(); });
   $("btnRemoverFoto").addEventListener("click", function () {
     fotoAtual = null;
+    fotoArquivo = null;
     $("fotoPreview").src = ""; $("fotoPreview").classList.add("hidden");
     $("btnRemoverFoto").classList.add("hidden");
   });
