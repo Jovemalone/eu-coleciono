@@ -73,6 +73,12 @@
   .lightbox img { max-width: 94vw; max-height: 78vh; border-radius: 10px; box-shadow: 0 8px 40px rgba(0, 0, 0, .6); cursor: default; }
   .lb-titulo { color: #fff; margin-top: 14px; font-size: 1rem; font-weight: 600; text-align: center; text-transform: uppercase; letter-spacing: .04em; }
   .lb-fechar { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #555; background: #222; color: #fff; font-size: 1.2rem; cursor: pointer; }
+  #molduraCorte { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #111; border-radius: 8px; margin-top: 8px; touch-action: none; }
+  #molduraCorte img { position: absolute; max-width: none; max-height: none; cursor: grab; user-select: none; -webkit-user-drag: none; }
+  #molduraCorte img:active { cursor: grabbing; }
+  .corte-controles { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .corte-controles input[type="range"] { flex: 1; }
+  .corte-dica { color: #999; font-size: .85rem; margin-top: 8px; line-height: 1.5; }
   .vazio { text-align: center; color: #999; padding: 24px 10px; font-size: .95rem; line-height: 1.6; }
   .falta { background: #2a1f00; border: 1px solid #6b5200; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
   .falta b { color: #ffd54a; }
@@ -214,6 +220,20 @@
         <option value="480" selected>Média — 480px (recomendado)</option>
         <option value="800">Grande — 800px (mais nítida)</option>
       </select>
+      <div id="editorCorte" class="hidden">
+        <div id="molduraCorte">
+          <img id="imgCorte" alt="Foto para cortar">
+        </div>
+        <div class="corte-controles">
+          <span style="color:#ccc;font-size:.9rem;">Zoom</span>
+          <input type="range" id="zoomCorte" min="1" max="3" step="0.05" value="1">
+        </div>
+        <div class="foto-btns">
+          <button class="btn-sec" type="button" id="btnAplicarCorte">✂️ Aplicar corte</button>
+          <button class="btn-sec" type="button" id="btnFotoInteira">Usar foto inteira</button>
+        </div>
+        <p class="corte-dica">Arraste a foto para enquadrar só o item e use o zoom para aproximar. O corte fica no formato do cartão.</p>
+      </div>
       <input type="file" id="fFotoCamera" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="fFotoGaleria" accept="image/*" class="hidden">
       <img id="fotoPreview" class="hidden" alt="Foto do item">
@@ -280,6 +300,10 @@
   var filtroGrupo = "todos";
   var fotoAtual = null;
   var fotoArquivo = null;
+  var fotoImg = null;
+  var fotoDataURL = null;
+  var ultimoCorte = null;
+  var corte = { zoom: 1, min: 1, dx: 0, dy: 0 };
 
   // Grupo = plataforma do item: junta jogos, console e acessórios da mesma
   // plataforma (ex.: jogo N64 + console N64 + controle N64 = grupo "N64").
@@ -323,23 +347,83 @@
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var max = parseInt($("tamanhoFoto").value, 10) || 480;
-        var w = img.width, h = img.height;
-        if (w > max || h > max) {
-          var s = Math.min(max / w, max / h);
-          w = Math.round(w * s); h = Math.round(h * s);
-        }
-        var cv = document.createElement("canvas");
-        cv.width = w; cv.height = h;
-        cv.getContext("2d").drawImage(img, 0, 0, w, h);
-        fotoAtual = cv.toDataURL("image/jpeg", 0.72);
-        var p = $("fotoPreview");
-        p.src = fotoAtual; p.classList.remove("hidden");
-        $("btnRemoverFoto").classList.remove("hidden");
+        fotoImg = img;
+        fotoDataURL = reader.result;
+        ultimoCorte = null;
+        abrirEditorCorte();
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  function abrirEditorCorte() {
+    $("editorCorte").classList.remove("hidden");
+    $("fotoPreview").classList.add("hidden");
+    var moldura = $("molduraCorte");
+    var FW = moldura.clientWidth, FH = moldura.clientHeight;
+    var natW = fotoImg.naturalWidth, natH = fotoImg.naturalHeight;
+    var cover = Math.max(1, (FH * natW) / (FW * natH));
+    corte.min = cover;
+    corte.zoom = cover;
+    var slider = $("zoomCorte");
+    slider.min = cover.toFixed(2);
+    slider.max = (cover * 3).toFixed(2);
+    slider.step = "0.05";
+    slider.value = cover;
+    var dispW = FW * cover, dispH = FW * cover * (natH / natW);
+    corte.dx = (FW - dispW) / 2;
+    corte.dy = (FH - dispH) / 2;
+    atualizarCorte();
+  }
+
+  function limitarCorte() {
+    var moldura = $("molduraCorte");
+    var FW = moldura.clientWidth, FH = moldura.clientHeight;
+    var dispW = FW * corte.zoom, dispH = FW * corte.zoom * (fotoImg.naturalHeight / fotoImg.naturalWidth);
+    corte.dx = Math.min(0, Math.max(FW - dispW, corte.dx));
+    corte.dy = Math.min(0, Math.max(FH - dispH, corte.dy));
+  }
+
+  function atualizarCorte() {
+    var moldura = $("molduraCorte");
+    var FW = moldura.clientWidth;
+    var imgEl = $("imgCorte");
+    imgEl.src = fotoDataURL;
+    imgEl.style.width = (FW * corte.zoom) + "px";
+    imgEl.style.left = corte.dx + "px";
+    imgEl.style.top = corte.dy + "px";
+  }
+
+  function salvarFotoProcessada(sx, sy, sw, sh) {
+    var max = parseInt($("tamanhoFoto").value, 10) || 480;
+    var s = Math.min(1, max / Math.max(sw, sh));
+    var outW = Math.max(1, Math.round(sw * s)), outH = Math.max(1, Math.round(sh * s));
+    var cv = document.createElement("canvas");
+    cv.width = outW; cv.height = outH;
+    cv.getContext("2d").drawImage(fotoImg, sx, sy, sw, sh, 0, 0, outW, outH);
+    fotoAtual = cv.toDataURL("image/jpeg", 0.8);
+    var p = $("fotoPreview");
+    p.src = fotoAtual; p.classList.remove("hidden");
+    $("btnRemoverFoto").classList.remove("hidden");
+    $("editorCorte").classList.add("hidden");
+  }
+
+  function aplicarCorte() {
+    if (!fotoImg) return;
+    var moldura = $("molduraCorte");
+    var FW = moldura.clientWidth, FH = moldura.clientHeight;
+    var scale = fotoImg.naturalWidth / (FW * corte.zoom);
+    var sx = -corte.dx * scale, sy = -corte.dy * scale;
+    var sw = FW * scale, sh = FH * scale;
+    ultimoCorte = { fx: sx / fotoImg.naturalWidth, fy: sy / fotoImg.naturalHeight, fw: sw / fotoImg.naturalWidth, fh: sh / fotoImg.naturalHeight };
+    salvarFotoProcessada(sx, sy, sw, sh);
+  }
+
+  function usarFotoInteira() {
+    if (!fotoImg) return;
+    ultimoCorte = null;
+    salvarFotoProcessada(0, 0, fotoImg.naturalWidth, fotoImg.naturalHeight);
   }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -516,6 +600,10 @@
     $("fQtd").value = "1";
     fotoAtual = null;
     fotoArquivo = null;
+    fotoImg = null;
+    fotoDataURL = null;
+    ultimoCorte = null;
+    $("editorCorte").classList.add("hidden");
     $("fotoPreview").src = ""; $("fotoPreview").classList.add("hidden");
     $("btnRemoverFoto").classList.add("hidden");
   atualizarFormato();
@@ -529,7 +617,43 @@
   $("btnFotoGaleria").addEventListener("click", function () { $("fFotoGaleria").click(); });
   $("fFotoCamera").addEventListener("change", function (e) { processarFoto(e.target.files[0]); e.target.value = ""; });
   $("fFotoGaleria").addEventListener("change", function (e) { processarFoto(e.target.files[0]); e.target.value = ""; });
-  $("tamanhoFoto").addEventListener("change", function () { if (fotoArquivo) processarFoto(fotoArquivo); });
+  $("tamanhoFoto").addEventListener("change", function () {
+    if (!fotoArquivo || !fotoImg) return;
+    if (!$("editorCorte").classList.contains("hidden")) return;
+    if (ultimoCorte) {
+      var natW = fotoImg.naturalWidth, natH = fotoImg.naturalHeight;
+      salvarFotoProcessada(ultimoCorte.fx * natW, ultimoCorte.fy * natH, ultimoCorte.fw * natW, ultimoCorte.fh * natH);
+    } else {
+      usarFotoInteira();
+    }
+  });
+  $("zoomCorte").addEventListener("input", function () {
+    corte.zoom = parseFloat(this.value);
+    limitarCorte();
+    atualizarCorte();
+  });
+  $("btnAplicarCorte").addEventListener("click", aplicarCorte);
+  $("btnFotoInteira").addEventListener("click", usarFotoInteira);
+  (function () {
+    var arrastando = null;
+    var imgEl = $("imgCorte");
+    imgEl.addEventListener("pointerdown", function (e) {
+      arrastando = { x: e.clientX, y: e.clientY, dx: corte.dx, dy: corte.dy };
+      imgEl.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    imgEl.addEventListener("pointermove", function (e) {
+      if (!arrastando) return;
+      corte.dx = arrastando.dx + (e.clientX - arrastando.x);
+      corte.dy = arrastando.dy + (e.clientY - arrastando.y);
+      limitarCorte();
+      atualizarCorte();
+    });
+    ["pointerup", "pointercancel"].forEach(function (ev) {
+      imgEl.addEventListener(ev, function () { arrastando = null; });
+    });
+    imgEl.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  })();
   $("lista").addEventListener("click", function (e) {
     var img = e.target.closest ? e.target.closest("img.foto") : null;
     if (img && img.dataset.id) abrirLightbox(img.dataset.id);
@@ -540,6 +664,10 @@
   $("btnRemoverFoto").addEventListener("click", function () {
     fotoAtual = null;
     fotoArquivo = null;
+    fotoImg = null;
+    fotoDataURL = null;
+    ultimoCorte = null;
+    $("editorCorte").classList.add("hidden");
     $("fotoPreview").src = ""; $("fotoPreview").classList.add("hidden");
     $("btnRemoverFoto").classList.add("hidden");
   });
