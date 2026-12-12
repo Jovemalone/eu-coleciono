@@ -74,10 +74,13 @@
   .lb-titulo { color: #fff; margin-top: 14px; font-size: 1rem; font-weight: 600; text-align: center; text-transform: uppercase; letter-spacing: .04em; }
   .lb-fechar { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #555; background: #222; color: #fff; font-size: 1.2rem; cursor: pointer; }
   #molduraCorte { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #111; border-radius: 8px; margin-top: 8px; touch-action: none; }
-  #molduraCorte img { position: absolute; max-width: none; max-height: none; cursor: grab; user-select: none; -webkit-user-drag: none; }
-  #molduraCorte img:active { cursor: grabbing; }
-  .corte-controles { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .corte-controles input[type="range"] { flex: 1; }
+  #molduraCorte img { position: absolute; max-width: none; max-height: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  #selCorte { position: absolute; border: 2px solid #ffd54a; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); cursor: move; touch-action: none; }
+  #selCorte .alca { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #ffd54a; border: 2px solid #111; touch-action: none; }
+  #selCorte .alca[data-canto="nw"] { left: -12px; top: -12px; cursor: nwse-resize; }
+  #selCorte .alca[data-canto="ne"] { right: -12px; top: -12px; cursor: nesw-resize; }
+  #selCorte .alca[data-canto="sw"] { left: -12px; bottom: -12px; cursor: nesw-resize; }
+  #selCorte .alca[data-canto="se"] { right: -12px; bottom: -12px; cursor: nwse-resize; }
   .corte-dica { color: #999; font-size: .85rem; margin-top: 8px; line-height: 1.5; }
   .vazio { text-align: center; color: #999; padding: 24px 10px; font-size: .95rem; line-height: 1.6; }
   .falta { background: #2a1f00; border: 1px solid #6b5200; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
@@ -223,16 +226,18 @@
       <div id="editorCorte" class="hidden">
         <div id="molduraCorte">
           <img id="imgCorte" alt="Foto para cortar">
-        </div>
-        <div class="corte-controles">
-          <span style="color:#ccc;font-size:.9rem;">Zoom</span>
-          <input type="range" id="zoomCorte" min="1" max="3" step="0.05" value="1">
+          <div id="selCorte">
+            <div class="alca" data-canto="nw"></div>
+            <div class="alca" data-canto="ne"></div>
+            <div class="alca" data-canto="sw"></div>
+            <div class="alca" data-canto="se"></div>
+          </div>
         </div>
         <div class="foto-btns">
           <button class="btn-sec" type="button" id="btnAplicarCorte">✂️ Aplicar corte</button>
           <button class="btn-sec" type="button" id="btnFotoInteira">Usar foto inteira</button>
         </div>
-        <p class="corte-dica">Arraste a foto para enquadrar só o item e use o zoom para aproximar. O corte fica no formato do cartão.</p>
+        <p class="corte-dica">Arraste os cantos dourados para ajustar o corte e arraste o meio para mover. O corte fica no formato do cartão.</p>
       </div>
       <input type="file" id="fFotoCamera" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="fFotoGaleria" accept="image/*" class="hidden">
@@ -303,7 +308,9 @@
   var fotoImg = null;
   var fotoDataURL = null;
   var ultimoCorte = null;
-  var corte = { zoom: 1, min: 1, dx: 0, dy: 0 };
+  var sel = { x: 0, y: 0, w: 0, h: 0 };
+  var imgArea = { x: 0, y: 0, w: 0, h: 0 };
+  var RAZAO_CORTE = 16 / 10;
 
   // Grupo = plataforma do item: junta jogos, console e acessórios da mesma
   // plataforma (ex.: jogo N64 + console N64 + controle N64 = grupo "N64").
@@ -363,36 +370,63 @@
     var moldura = $("molduraCorte");
     var FW = moldura.clientWidth, FH = moldura.clientHeight;
     var natW = fotoImg.naturalWidth, natH = fotoImg.naturalHeight;
-    var cover = Math.max(1, (FH * natW) / (FW * natH));
-    corte.min = cover;
-    corte.zoom = cover;
-    var slider = $("zoomCorte");
-    slider.min = cover.toFixed(2);
-    slider.max = (cover * 3).toFixed(2);
-    slider.step = "0.05";
-    slider.value = cover;
-    var dispW = FW * cover, dispH = FW * cover * (natH / natW);
-    corte.dx = (FW - dispW) / 2;
-    corte.dy = (FH - dispH) / 2;
-    atualizarCorte();
-  }
-
-  function limitarCorte() {
-    var moldura = $("molduraCorte");
-    var FW = moldura.clientWidth, FH = moldura.clientHeight;
-    var dispW = FW * corte.zoom, dispH = FW * corte.zoom * (fotoImg.naturalHeight / fotoImg.naturalWidth);
-    corte.dx = Math.min(0, Math.max(FW - dispW, corte.dx));
-    corte.dy = Math.min(0, Math.max(FH - dispH, corte.dy));
-  }
-
-  function atualizarCorte() {
-    var moldura = $("molduraCorte");
-    var FW = moldura.clientWidth;
+    var escala = Math.min(FW / natW, FH / natH);
+    imgArea = { x: (FW - natW * escala) / 2, y: (FH - natH * escala) / 2, w: natW * escala, h: natH * escala };
     var imgEl = $("imgCorte");
     imgEl.src = fotoDataURL;
-    imgEl.style.width = (FW * corte.zoom) + "px";
-    imgEl.style.left = corte.dx + "px";
-    imgEl.style.top = corte.dy + "px";
+    imgEl.style.width = imgArea.w + "px";
+    imgEl.style.height = imgArea.h + "px";
+    imgEl.style.left = imgArea.x + "px";
+    imgEl.style.top = imgArea.y + "px";
+    var m = 4;
+    sel = { x: imgArea.x + m, y: imgArea.y + m, w: imgArea.w - 2 * m, h: imgArea.h - 2 * m };
+    if (sel.w / sel.h > RAZAO_CORTE) {
+      sel.w = sel.h * RAZAO_CORTE;
+      sel.x = imgArea.x + (imgArea.w - sel.w) / 2;
+    } else {
+      sel.h = sel.w / RAZAO_CORTE;
+      sel.y = imgArea.y + (imgArea.h - sel.h) / 2;
+    }
+    atualizarSelecao();
+  }
+
+  function atualizarSelecao() {
+    var el = $("selCorte");
+    el.style.left = sel.x + "px";
+    el.style.top = sel.y + "px";
+    el.style.width = sel.w + "px";
+    el.style.height = sel.h + "px";
+  }
+
+  function redimensionarSelecao(canto, px, py) {
+    var minW = 60;
+    var x1 = sel.x, y1 = sel.y, x2 = sel.x + sel.w, y2 = sel.y + sel.h;
+    var ix = imgArea.x, iy = imgArea.y, ix2 = imgArea.x + imgArea.w, iy2 = imgArea.y + imgArea.h;
+    var w;
+    if (canto === "nw") {
+      w = Math.max(minW, x2 - px);
+      w = Math.min(w, x2 - ix, (y2 - iy) * RAZAO_CORTE);
+      sel.w = w; sel.h = w / RAZAO_CORTE; sel.x = x2 - w; sel.y = y2 - sel.h;
+    } else if (canto === "ne") {
+      w = Math.max(minW, px - x1);
+      w = Math.min(w, ix2 - x1, (y2 - iy) * RAZAO_CORTE);
+      sel.w = w; sel.h = w / RAZAO_CORTE; sel.x = x1; sel.y = y2 - sel.h;
+    } else if (canto === "sw") {
+      w = Math.max(minW, x2 - px);
+      w = Math.min(w, x2 - ix, (iy2 - y1) * RAZAO_CORTE);
+      sel.w = w; sel.h = w / RAZAO_CORTE; sel.x = x2 - w; sel.y = y1;
+    } else if (canto === "se") {
+      w = Math.max(minW, px - x1);
+      w = Math.min(w, ix2 - x1, (iy2 - y1) * RAZAO_CORTE);
+      sel.w = w; sel.h = w / RAZAO_CORTE; sel.x = x1; sel.y = y1;
+    }
+    atualizarSelecao();
+  }
+
+  function moverSelecao(nx, ny) {
+    sel.x = Math.min(Math.max(nx, imgArea.x), imgArea.x + imgArea.w - sel.w);
+    sel.y = Math.min(Math.max(ny, imgArea.y), imgArea.y + imgArea.h - sel.h);
+    atualizarSelecao();
   }
 
   function salvarFotoProcessada(sx, sy, sw, sh) {
@@ -411,11 +445,10 @@
 
   function aplicarCorte() {
     if (!fotoImg) return;
-    var moldura = $("molduraCorte");
-    var FW = moldura.clientWidth, FH = moldura.clientHeight;
-    var scale = fotoImg.naturalWidth / (FW * corte.zoom);
-    var sx = -corte.dx * scale, sy = -corte.dy * scale;
-    var sw = FW * scale, sh = FH * scale;
+    var escala = fotoImg.naturalWidth / imgArea.w;
+    var sx = (sel.x - imgArea.x) * escala;
+    var sy = (sel.y - imgArea.y) * escala;
+    var sw = sel.w * escala, sh = sel.h * escala;
     ultimoCorte = { fx: sx / fotoImg.naturalWidth, fy: sy / fotoImg.naturalHeight, fw: sw / fotoImg.naturalWidth, fh: sh / fotoImg.naturalHeight };
     salvarFotoProcessada(sx, sy, sw, sh);
   }
@@ -627,38 +660,33 @@
       usarFotoInteira();
     }
   });
-  $("zoomCorte").addEventListener("input", function () {
-    var novoZoom = parseFloat(this.value);
-    var moldura = $("molduraCorte");
-    var FW = moldura.clientWidth, FH = moldura.clientHeight;
-    var fator = novoZoom / corte.zoom;
-    corte.dx = FW / 2 - (FW / 2 - corte.dx) * fator;
-    corte.dy = FH / 2 - (FH / 2 - corte.dy) * fator;
-    corte.zoom = novoZoom;
-    limitarCorte();
-    atualizarCorte();
-  });
   $("btnAplicarCorte").addEventListener("click", aplicarCorte);
   $("btnFotoInteira").addEventListener("click", usarFotoInteira);
   (function () {
-    var arrastando = null;
-    var imgEl = $("imgCorte");
-    imgEl.addEventListener("pointerdown", function (e) {
-      arrastando = { x: e.clientX, y: e.clientY, dx: corte.dx, dy: corte.dy };
-      imgEl.setPointerCapture(e.pointerId);
+    var modo = null;
+    var el = $("selCorte");
+    el.addEventListener("pointerdown", function (e) {
+      var alca = e.target.closest ? e.target.closest(".alca") : null;
+      if (alca) {
+        modo = { tipo: "canto", canto: alca.dataset.canto };
+      } else {
+        modo = { tipo: "mover", sx: e.clientX, sy: e.clientY, ox: sel.x, oy: sel.y };
+      }
+      el.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
-    imgEl.addEventListener("pointermove", function (e) {
-      if (!arrastando) return;
-      corte.dx = arrastando.dx + (e.clientX - arrastando.x);
-      corte.dy = arrastando.dy + (e.clientY - arrastando.y);
-      limitarCorte();
-      atualizarCorte();
+    el.addEventListener("pointermove", function (e) {
+      if (!modo) return;
+      if (modo.tipo === "canto") {
+        var r = $("molduraCorte").getBoundingClientRect();
+        redimensionarSelecao(modo.canto, e.clientX - r.left, e.clientY - r.top);
+      } else {
+        moverSelecao(modo.ox + (e.clientX - modo.sx), modo.oy + (e.clientY - modo.sy));
+      }
     });
     ["pointerup", "pointercancel"].forEach(function (ev) {
-      imgEl.addEventListener(ev, function () { arrastando = null; });
+      el.addEventListener(ev, function () { modo = null; });
     });
-    imgEl.addEventListener("dragstart", function (e) { e.preventDefault(); });
   })();
   $("lista").addEventListener("click", function (e) {
     var img = e.target.closest ? e.target.closest("img.foto") : null;
