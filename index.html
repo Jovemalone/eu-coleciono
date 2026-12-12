@@ -628,7 +628,13 @@
     }
   });
   $("zoomCorte").addEventListener("input", function () {
-    corte.zoom = parseFloat(this.value);
+    var novoZoom = parseFloat(this.value);
+    var moldura = $("molduraCorte");
+    var FW = moldura.clientWidth, FH = moldura.clientHeight;
+    var fator = novoZoom / corte.zoom;
+    corte.dx = FW / 2 - (FW / 2 - corte.dx) * fator;
+    corte.dy = FH / 2 - (FH / 2 - corte.dy) * fator;
+    corte.zoom = novoZoom;
     limitarCorte();
     atualizarCorte();
   });
