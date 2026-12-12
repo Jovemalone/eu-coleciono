@@ -238,7 +238,7 @@
           <button class="btn-sec" type="button" id="btnAplicarCorte">✂️ Aplicar corte</button>
           <button class="btn-sec" type="button" id="btnFotoInteira">Usar foto inteira</button>
         </div>
-        <p class="corte-dica">Arraste os cantos dourados para ajustar o corte e arraste o meio para mover. O corte fica no formato do cartão.</p>
+        <p class="corte-dica">Arraste os cantos dourados para ajustar o tamanho do corte e arraste o meio para mover. O quadrado pode cobrir a foto inteira.</p>
       </div>
       <input type="file" id="fFotoCamera" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="fFotoGaleria" accept="image/*" class="hidden">
@@ -311,7 +311,6 @@
   var ultimoCorte = null;
   var sel = { x: 0, y: 0, w: 0, h: 0 };
   var imgArea = { x: 0, y: 0, w: 0, h: 0 };
-  var RAZAO_CORTE = 16 / 10;
 
   // Grupo = plataforma do item: junta jogos, console e acessórios da mesma
   // plataforma (ex.: jogo N64 + console N64 + controle N64 = grupo "N64").
@@ -381,13 +380,6 @@
     imgEl.style.top = imgArea.y + "px";
     var m = 4;
     sel = { x: imgArea.x + m, y: imgArea.y + m, w: imgArea.w - 2 * m, h: imgArea.h - 2 * m };
-    if (sel.w / sel.h > RAZAO_CORTE) {
-      sel.w = sel.h * RAZAO_CORTE;
-      sel.x = imgArea.x + (imgArea.w - sel.w) / 2;
-    } else {
-      sel.h = sel.w / RAZAO_CORTE;
-      sel.y = imgArea.y + (imgArea.h - sel.h) / 2;
-    }
     atualizarSelecao();
   }
 
@@ -400,26 +392,26 @@
   }
 
   function redimensionarSelecao(canto, px, py) {
-    var minW = 60;
+    var minW = 60, minH = 60;
     var x1 = sel.x, y1 = sel.y, x2 = sel.x + sel.w, y2 = sel.y + sel.h;
     var ix = imgArea.x, iy = imgArea.y, ix2 = imgArea.x + imgArea.w, iy2 = imgArea.y + imgArea.h;
-    var w;
+    var w, h;
     if (canto === "nw") {
-      w = Math.max(minW, x2 - px);
-      w = Math.min(w, x2 - ix, (y2 - iy) * RAZAO_CORTE);
-      sel.w = w; sel.h = w / RAZAO_CORTE; sel.x = x2 - w; sel.y = y2 - sel.h;
+      w = Math.min(Math.max(minW, x2 - px), x2 - ix);
+      h = Math.min(Math.max(minH, y2 - py), y2 - iy);
+      sel.w = w; sel.h = h; sel.x = x2 - w; sel.y = y2 - h;
     } else if (canto === "ne") {
-      w = Math.max(minW, px - x1);
-      w = Math.min(w, ix2 - x1, (y2 - iy) * RAZAO_CORTE);
-      sel.w = w; sel.h = w / RAZAO_CORTE; sel.x = x1; sel.y = y2 - sel.h;
+      w = Math.min(Math.max(minW, px - x1), ix2 - x1);
+      h = Math.min(Math.max(minH, y2 - py), y2 - iy);
+      sel.w = w; sel.h = h; sel.x = x1; sel.y = y2 - h;
     } else if (canto === "sw") {
-      w = Math.max(minW, x2 - px);
-      w = Math.min(w, x2 - ix, (iy2 - y1) * RAZAO_CORTE);
-      sel.w = w; sel.h = w / RAZAO_CORTE; sel.x = x2 - w; sel.y = y1;
+      w = Math.min(Math.max(minW, x2 - px), x2 - ix);
+      h = Math.min(Math.max(minH, py - y1), iy2 - y1);
+      sel.w = w; sel.h = h; sel.x = x2 - w; sel.y = y1;
     } else if (canto === "se") {
-      w = Math.max(minW, px - x1);
-      w = Math.min(w, ix2 - x1, (iy2 - y1) * RAZAO_CORTE);
-      sel.w = w; sel.h = w / RAZAO_CORTE; sel.x = x1; sel.y = y1;
+      w = Math.min(Math.max(minW, px - x1), ix2 - x1);
+      h = Math.min(Math.max(minH, py - y1), iy2 - y1);
+      sel.w = w; sel.h = h; sel.x = x1; sel.y = y1;
     }
     atualizarSelecao();
   }
