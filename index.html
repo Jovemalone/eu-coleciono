@@ -301,7 +301,121 @@
   var NOMES_TIPO = { filme: "Filme", serie: "Série", jogo: "Jogo", musica: "Música", console: "Console", acessorio: "Acessório" };
 
   var itens = [];
-  try { itens = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { itens = []; }
+
+  // Persistência em IndexedDB (centenas de MB): o localStorage estoura com
+  // ~5 MB, o que uma coleção grande com fotos passa fácil. Na primeira
+  // abertura, os dados antigos do localStorage são migrados automaticamente
+  // e a chave antiga só é apagada depois de confirmar a gravação no
+  // IndexedDB (leitura de volta conferindo o conteúdo).
+  var DB_NOME = "eu-coleciono-db";
+  var DB_STORE = "kv";
+  var DB_CHAVE = "itens";
+  var dbPromise = null;
+  var carregado = false;
+  var alteradoAntesDeCarregar = false;
+  var filaSalvar = Promise.resolve();
+
+  function abrirDB() {
+    if (!dbPromise) {
+      dbPromise = new Promise(function (resolve, reject) {
+        if (!window.indexedDB) { reject(new Error("sem IndexedDB")); return; }
+        var req = indexedDB.open(DB_NOME, 1);
+        req.onupgradeneeded = function () {
+          if (!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+        req.onblocked = function () { reject(new Error("IndexedDB bloqueado")); };
+      });
+    }
+    return dbPromise;
+  }
+
+  function idbGet() {
+    return abrirDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var req = db.transaction(DB_STORE, "readonly").objectStore(DB_STORE).get(DB_CHAVE);
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function idbPut(valor) {
+    return abrirDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(DB_STORE, "readwrite");
+        tx.objectStore(DB_STORE).put(valor, DB_CHAVE);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error); };
+        tx.onabort = function () { reject(tx.error || new Error("gravação abortada")); };
+      });
+    });
+  }
+
+  // Grava e lê de volta conferindo se o conteúdo bate (migração segura).
+  function idbPutConferido(valor) {
+    return idbPut(valor).then(idbGet).then(function (lido) {
+      if (!Array.isArray(lido) || JSON.stringify(lido) !== JSON.stringify(valor)) {
+        throw new Error("conferência da gravação falhou");
+      }
+    });
+  }
+
+  function lerLocalStorage() {
+    try {
+      var bruto = localStorage.getItem(KEY);
+      if (!bruto) return null;
+      var dados = JSON.parse(bruto);
+      return Array.isArray(dados) ? dados : null;
+    } catch (e) { return null; }
+  }
+
+  function carregarItens() {
+    var antigos = lerLocalStorage();
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(function () {});
+    }
+    return idbGet().then(function (salvos) {
+      var temIDB = Array.isArray(salvos);
+      if (temIDB && antigos && JSON.stringify(antigos) !== JSON.stringify(salvos)) {
+        // Cópia do localStorage diferente da do IndexedDB (ex.: gravação
+        // de emergência): ela é a mais recente, vence e é migrada.
+        return idbPutConferido(antigos).then(function () {
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          return antigos;
+        });
+      }
+      if (temIDB) {
+        // Já migrado (ou migração interrompida depois de gravar): a cópia
+        // do localStorage é resíduo e pode sair.
+        if (antigos) { try { localStorage.removeItem(KEY); } catch (e) {} }
+        return salvos;
+      }
+      if (antigos) {
+        // Primeira abertura na versão nova: migra sem perder nada.
+        return idbPutConferido(antigos).then(function () {
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          return antigos;
+        });
+      }
+      return [];
+    }).catch(function () {
+      // Sem IndexedDB (navegador antigo/modo restrito): volta pro
+      // localStorage, como era antes.
+      return antigos || [];
+    }).then(function (dados) {
+      if (alteradoAntesDeCarregar && itens.length) {
+        var ids = {};
+        dados.forEach(function (i) { ids[i.id] = true; });
+        itens.forEach(function (i) { if (!ids[i.id]) dados.push(i); });
+      }
+      itens = dados;
+      carregado = true;
+      render();
+      if (alteradoAntesDeCarregar) salvar();
+    });
+  }
   var filtroTipo = "todos";
   var filtroGrupo = "todos";
   var fotoAtual = null;
@@ -428,7 +542,10 @@
     var outW = Math.max(1, Math.round(sw * s)), outH = Math.max(1, Math.round(sh * s));
     var cv = document.createElement("canvas");
     cv.width = outW; cv.height = outH;
-    cv.getContext("2d").drawImage(fotoImg, sx, sy, sw, sh, 0, 0, outW, outH);
+    var ctxFoto = cv.getContext("2d");
+    ctxFoto.imageSmoothingEnabled = true;
+    ctxFoto.imageSmoothingQuality = "high";
+    ctxFoto.drawImage(fotoImg, sx, sy, sw, sh, 0, 0, outW, outH);
     fotoAtual = cv.toDataURL("image/jpeg", 0.8);
     var p = $("fotoPreview");
     p.src = fotoAtual; p.classList.remove("hidden");
@@ -461,8 +578,18 @@
   }
 
   function salvar() {
-    try { localStorage.setItem(KEY, JSON.stringify(itens)); }
-    catch (e) { alert("Espaço de armazenamento cheio. Remova a foto de alguns itens ou exporte o backup e apague itens antigos."); }
+    if (!carregado) alteradoAntesDeCarregar = true;
+    var copia = JSON.parse(JSON.stringify(itens));
+    // Fila: gravações em sequência, sem uma atropelar a outra.
+    filaSalvar = filaSalvar.then(function () {
+      return idbPut(copia).catch(function () {
+        // Último recurso: localStorage (pode estourar em coleção grande).
+        localStorage.setItem(KEY, JSON.stringify(copia));
+      });
+    }).catch(function () {
+      alert("Não consegui salvar neste navegador. Exporte um backup agora pra não perder o catálogo.");
+    });
+    return filaSalvar;
   }
 
   function atualizarFormato() {
@@ -961,6 +1088,7 @@
 
   atualizarFormato();
   render();
+  carregarItens();
 })();
 </script>
 </body>
