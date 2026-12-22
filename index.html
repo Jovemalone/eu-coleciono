@@ -648,14 +648,25 @@
     $("tFalta").textContent = faltas().reduce(function (a, f) { return a + f.faltando.length; }, 0);
   }
 
+  function nomeSerie(titulo) {
+    return titulo
+      .replace(/[:\-–]\s*(a\s+)?(primeira|segunda|terceira|quarta|quinta|sexta|sétima|oitava|nona|décima)\s+temporada(\s+completa)?$/i, "")
+      .replace(/[:\-–]\s*temporadas?\s+\d+\s+a\s+\d+(\s+completas?)?$/i, "")
+      .replace(/[:\-–]\s*temporada\s+\d+$/i, "")
+      .trim();
+  }
+
   function faltas() {
     var porSerie = {};
     itens.forEach(function (i) {
       if (i.tipo !== "serie" || !i.totalTemp) return;
-      var chave = i.titulo.trim().toLowerCase();
-      if (!porSerie[chave]) porSerie[chave] = { titulo: i.titulo, total: parseInt(i.totalTemp, 10), tenho: [] };
+      var nome = nomeSerie(i.titulo);
+      var chave = nome.toLowerCase();
+      if (!porSerie[chave]) porSerie[chave] = { titulo: nome, total: parseInt(i.totalTemp, 10), tenho: [] };
       var t = parseInt(i.temporada, 10);
       if (t) porSerie[chave].tenho.push(t);
+      var faixa = i.titulo.match(/temporadas?\s+(\d+)\s+a\s+(\d+)/i);
+      if (faixa) for (var n = parseInt(faixa[1], 10); n <= parseInt(faixa[2], 10); n++) porSerie[chave].tenho.push(n);
     });
     var out = [];
     Object.keys(porSerie).forEach(function (k) {
