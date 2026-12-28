@@ -121,6 +121,7 @@
     <div class="tools" style="margin:12px 0 0;">
       <button class="btn-sec" id="btnDemo">👀 Ver um exemplo</button>
       <button class="btn-sec" id="btnZerar">🧹 Começar do zero</button>
+      <button class="btn-sec" id="btnFinalPagina" type="button">⬇️ Final da página</button>
     </div>
   </div>
 
@@ -267,7 +268,7 @@
   <h3 class="sec-title">📦 Meus itens</h3>
   <div id="lista"></div>
 
-  <div class="tools">
+  <div class="tools" id="ferramentas">
     <button class="btn-sec" id="btnExport">⬇️ Backup (JSON)</button>
     <button class="btn-sec" id="btnCSV">⬇️ Exportar CSV (Excel)</button>
     <button class="btn-sec" id="btnPDF">📄 Relatório PDF</button>
@@ -1101,6 +1102,12 @@
   render();
   carregarItens();
 })();
+  var btnFinal = document.getElementById("btnFinalPagina");
+  if (btnFinal) btnFinal.addEventListener("click", function () {
+    var alvo = document.getElementById("ferramentas");
+    if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+    else window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  });
 </script>
 </body>
 </html>
