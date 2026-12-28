@@ -632,16 +632,29 @@
       .trim();
   }
 
+  // Temporadas lançadas em DVD/Blu-ray no Brasil com legenda em português.
+  // Temporada que só saiu no exterior, sem legenda, não entra como faltante.
+  var LIMITES_BR = { "house of cards": 5 };
+  var NUMEROS_PT = { uma:1, duas:2, "três":3, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12 };
+
   function faltas() {
     var porSerie = {};
     itens.forEach(function (i) {
       if (i.tipo !== "serie" || !i.totalTemp) return;
       var nome = nomeSerie(i.titulo);
       var chave = nome.toLowerCase();
-      if (!porSerie[chave]) porSerie[chave] = { titulo: nome, total: parseInt(i.totalTemp, 10), tenho: [] };
+      var total = parseInt(i.totalTemp, 10);
+      if (LIMITES_BR[chave]) total = Math.min(total, LIMITES_BR[chave]);
+      if (!porSerie[chave]) porSerie[chave] = { titulo: nome, total: total, tenho: [] };
+      else porSerie[chave].total = Math.min(porSerie[chave].total, total);
       var t = parseInt(i.temporada, 10);
       if (t) porSerie[chave].tenho.push(t);
-      if (/série completa|as dez temporadas|collection/i.test(i.titulo)) for (var c = 1; c <= porSerie[chave].total; c++) porSerie[chave].tenho.push(c);
+      var completas = i.titulo.match(/as\s+(\w+)\s+temporadas\s+completas/i);
+      if (completas && NUMEROS_PT[completas[1].toLowerCase()]) {
+        var qtd = Math.min(NUMEROS_PT[completas[1].toLowerCase()], porSerie[chave].total);
+        for (var c = 1; c <= qtd; c++) porSerie[chave].tenho.push(c);
+      }
+      if (/série completa|collection/i.test(i.titulo)) for (var c2 = 1; c2 <= porSerie[chave].total; c2++) porSerie[chave].tenho.push(c2);
       var faixa = i.titulo.match(/temporadas?\s+(\d+)\s+a\s+(\d+)/i);
       if (faixa) for (var n = parseInt(faixa[1], 10); n <= parseInt(faixa[2], 10); n++) porSerie[chave].tenho.push(n);
     });
