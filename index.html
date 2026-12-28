@@ -651,7 +651,8 @@
 
   function nomeSerie(titulo) {
     return titulo
-      .replace(/[:\-–]\s*(a\s+)?(primeira|segunda|terceira|quarta|quinta|sexta|sétima|oitava|nona|décima)\s+temporada(\s+completa)?$/i, "")
+      .replace(/[:\-–]\s*(a\s+)?(primeira|segunda|terceira|quarta|quinta|sexta|sétima|oitava|nona|décima|1ª|2ª|3ª|4ª|5ª|6ª|7ª|8ª|9ª|10ª)\s+temporada(\s+completa)?$/i, "")
+      .replace(/[:\-–]\s*viva um novo dia$/i, "")
       .replace(/[:\-–]\s*temporadas?\s+\d+\s+a\s+\d+(\s+completas?)?$/i, "")
       .replace(/[:\-–]\s*temporada\s+\d+$/i, "")
       .trim();
