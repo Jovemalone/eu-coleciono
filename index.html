@@ -19,126 +19,101 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  :focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
-  body { font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #121212; color: #f0f0f0; padding: 12px; max-width: 720px; margin: 0 auto; }
-  #matrix { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .8; }
-  body > *:not(#matrix):not(#lightbox) { position: relative; z-index: 1; }
-  h1, h2, .sec-title, .grupo-titulo, .tot b { font-family: "Space Grotesk", "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  .brand { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; }
-  .brand .logo { width: 96px; height: 96px; border-radius: 22px; flex-shrink: 0; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
-  @media (max-width: 480px) { .brand .logo { width: 72px; height: 72px; border-radius: 18px; } .brand h1 { font-size: 1.45rem; } }
-  .busca-linha { display: flex; gap: 8px; margin-bottom: 14px; }
-  .busca-topo { flex: 1; min-width: 0; padding: 13px 14px; font-size: 1.05rem; border-radius: 12px; }
-  .btn-buscar { background: #ffd54a; color: #111; padding: 13px 18px; font-size: 1rem; white-space: nowrap; flex-shrink: 0; }
-  .brand h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; margin: 0; background: linear-gradient(90deg, #ffe082, #ffd54a 55%, #ffb300); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .brand .sub { color: #bbb; font-size: .9rem; margin: 2px 0 0; }
-  .totais { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
-  @media (max-width: 480px) { .totais { grid-template-columns: repeat(3, 1fr); } }
-  .tot { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 10px; text-align: center; }
-  .tot b { display: block; font-size: 1.4rem; color: #ffd54a; }
-  .tot span { font-size: .75rem; color: #aaa; }
-  .totais2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-  .card { background: #1e1e1e; border: 1px solid #333; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-  .card h2 { font-size: 1.05rem; margin-bottom: 10px; }
-  label { display: block; font-size: .8rem; color: #bbb; margin: 8px 0 4px; }
-  input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 1rem; }
-  textarea { min-height: 56px; resize: vertical; }
-  .row { display: flex; gap: 8px; }
-  .row > div { flex: 1; }
-  button { cursor: pointer; border: none; border-radius: 8px; padding: 12px 16px; font-size: 1rem; font-weight: 600; }
-  button, input, select, textarea { font-family: inherit; }
-  .btn-add { width: 100%; background: #ffd54a; color: #111; margin-top: 12px; }
-  .btn-sec { background: #2a2a2a; color: #fff; border: 1px solid #444; padding: 9px 12px; font-size: .9rem; }
-  .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .chip { background: #2a2a2a; color: #ddd; border: 1px solid #444; border-radius: 20px; padding: 10px 16px; font-size: .9rem; font-weight: 400; }
-  .chip.on { background: #ffd54a; color: #111; border-color: #ffd54a; }
-  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 560px) { .grade { grid-template-columns: 1fr; } }
-  .item { background: #1e1e1e; border: 1px solid #333; border-radius: 12px; overflow: hidden; }
-  .item .foto { width: 100%; height: 200px; object-fit: cover; display: block; cursor: zoom-in; }
-  .item .foto-ph { width: 100%; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: #2a2a2a; }
-  .item .item-body { padding: 12px; }
-  .item .titulo { font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: .02em; }
-  .badge { display: inline-block; font-size: .72rem; background: #333; color: #ffd54a; border-radius: 6px; padding: 3px 7px; margin: 4px 4px 0 0; white-space: nowrap; text-transform: uppercase; letter-spacing: .04em; }
-  .item .meta { color: #bbb; font-size: .85rem; margin-top: 6px; line-height: 1.5; }
-  .item .acoes { display: flex; gap: 6px; margin-top: 8px; }
-  .item .acoes button { padding: 9px 13px; font-size: .85rem; background: #2a2a2a; color: #fff; border: 1px solid #444; }
-  .item .acoes button.danger { color: #ff8a80; }
-  .foto-btns { display: flex; gap: 8px; margin-top: 4px; }
-  .foto-btns .btn-sec { flex: 1; }
-  #fotoPreview:not(.hidden) { max-width: 100%; border-radius: 8px; margin-top: 8px; display: block; }
-  .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, .92); z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
-  .lightbox.aberto { display: flex; }
-  .lightbox img { max-width: 94vw; max-height: 78vh; border-radius: 10px; box-shadow: 0 8px 40px rgba(0, 0, 0, .6); cursor: default; }
-  .lb-titulo { color: #fff; margin-top: 14px; font-size: 1rem; font-weight: 600; text-align: center; text-transform: uppercase; letter-spacing: .04em; }
-  .lb-fechar { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #555; background: #222; color: #fff; font-size: 1.2rem; cursor: pointer; }
-  #molduraCorte { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #111; border-radius: 8px; margin-top: 8px; touch-action: none; }
-  #molduraCorte img { position: absolute; max-width: none; max-height: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-  #selCorte { position: absolute; border: 2px solid #ffd54a; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); cursor: move; touch-action: none; }
-  #selCorte .alca { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: #ffd54a; border: 2px solid #111; touch-action: none; }
-  #selCorte .alca::after { content: ""; position: absolute; inset: -11px; }
-  #selCorte .alca[data-canto="nw"] { left: -16px; top: -16px; cursor: nwse-resize; }
-  #selCorte .alca[data-canto="ne"] { right: -16px; top: -16px; cursor: nesw-resize; }
-  #selCorte .alca[data-canto="sw"] { left: -16px; bottom: -16px; cursor: nesw-resize; }
-  #selCorte .alca[data-canto="se"] { right: -16px; bottom: -16px; cursor: nwse-resize; }
-  .corte-dica { color: #999; font-size: .85rem; margin-top: 8px; line-height: 1.5; }
-  .vazio { text-align: center; color: #999; padding: 24px 10px; font-size: .95rem; line-height: 1.6; }
-  .falta { background: #2a1f00; border: 1px solid #6b5200; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
-  .falta b { color: #ffd54a; }
-  .falta .q { color: #ddd; font-size: .9rem; margin-top: 4px; }
-  .sec-title { font-size: 1.15rem; margin: 20px 0 10px; text-align: center; text-transform: uppercase; letter-spacing: .08em; }
-  .grupo-titulo { font-size: 1.15rem; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #ffd54a; text-align: center; text-transform: uppercase; letter-spacing: .08em; }
-  .grupo-titulo span { color: #aaa; font-weight: 400; font-size: .85rem; }
-  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
-  .nota { color: #888; font-size: .8rem; line-height: 1.5; margin-top: 16px; }
-  .hidden { display: none; }
-  #relatorio { display: none; }
-  body.imprimindo > *:not(#relatorio) { display: none !important; }
-  body.imprimindo { background: #fff; }
-  body.imprimindo #relatorio { display: block; color: #111; }
-  body.imprimindo #relatorio h2.rel-titulo { font-size: 1.3rem; margin-bottom: 4px; }
-  body.imprimindo #relatorio h2 { font-size: 1.05rem; margin: 14px 0 6px; }
-  body.imprimindo #relatorio table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: .85rem; }
-  body.imprimindo #relatorio th, body.imprimindo #relatorio td { border: 1px solid #999; padding: 5px 7px; text-align: left; }
-  body.imprimindo #relatorio th { background: #eee; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#0B0B0F;--surface:#14141A;--elev:#1C1C24;--border:#262633;--text:#F4F4F5;--muted:#A1A1B3;--accent:#FFD54A;--danger:#F87171;--warn:#FBBF24}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:14px}
+  header.brand{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;gap:12px;background:rgba(11,11,15,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);margin:0 -16px;padding:0 16px}
+  .brand .logo{width:40px;height:40px;border-radius:10px}
+  .brand h1{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;letter-spacing:-.02em}
+  .brand .sub{color:var(--muted);font-size:12px}
+  .brand .spacer{flex:1}
+  button{cursor:pointer;border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600;background:var(--elev);color:var(--text);font-family:inherit}
+  button:hover{border-color:#3a3a4d}
+  .btn-primary,.btn-add{background:var(--accent);color:#111;border-color:var(--accent)}
+  .btn-sec{background:var(--elev)}
+  .busca-linha{position:sticky;top:56px;z-index:29;background:rgba(11,11,15,.92);backdrop-filter:blur(12px);padding:12px 0;border-bottom:1px solid var(--border)}
+  .busca-topo{width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:16px}
+  .totais{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+  .tot{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;color:var(--text)}
+  .tot b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:28px;line-height:1}
+  .tot span{font-size:12px;color:var(--muted)}
+  button.tot{cursor:pointer} button.tot:hover{border-color:var(--warn)}
+  .filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500}
+  .chip.on{background:var(--accent);color:#111;border-color:var(--accent)}
+  .sec-title{font-size:16px;margin:24px 0 12px}
+  .grupo-titulo{font-size:16px;margin:24px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .grupo-titulo span{color:var(--muted);font-weight:400;font-size:13px}
+  .grade{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:640px){.grade{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:980px){.grade{grid-template-columns:repeat(6,1fr)}}
+  .item{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .item:hover{transform:translateY(-2px);transition:.15s}
+  .capa-wrap{position:relative;aspect-ratio:2/3;background:var(--elev)}
+  .item .foto{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;border-radius:8px 8px 0 0}
+  .item .foto-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;padding:12px;text-align:center}
+  .badge-formato{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.75);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px}
+  .item-body{padding:10px}
+  .titulo{font-weight:600;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+  .badge{display:inline-block;font-size:11px;background:var(--elev);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 6px;margin:4px 4px 0 0}
+  .meta{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+  .acoes{display:flex;gap:6px;margin-top:8px}.acoes button{padding:6px 10px;font-size:12px}.danger{color:var(--danger)}
+  .falta{background:#221a08;border:1px solid #574410;border-radius:12px;padding:12px;margin-bottom:8px}.falta b{color:var(--warn)}.falta .q{color:var(--muted);font-size:13px;margin-top:4px}
+  .vazio{text-align:center;color:var(--muted);padding:32px 10px;line-height:1.6}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--elev);color:var(--text);font-size:16px;font-family:inherit}
+  textarea{min-height:56px}.row{display:flex;gap:8px}.row>div{flex:1;min-width:0}
+  .foto-btns{display:flex;gap:8px}.foto-btns button{flex:1}
+  #fotoPreview:not(.hidden){max-width:100%;border-radius:8px;margin-top:8px;display:block}
+  .drawer{position:fixed;inset:0;z-index:40;display:none}.drawer.aberto{display:block}
+  .drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+  .drawer-panel{position:absolute;right:0;top:0;height:100%;width:min(480px,100%);background:var(--surface);border-left:1px solid var(--border);overflow:auto;padding:20px}
+  .tools-menu{position:relative}.tools-pop{position:absolute;right:0;top:48px;background:var(--elev);border:1px solid var(--border);border-radius:12px;padding:8px;display:none;flex-direction:column;gap:4px;min-width:220px;z-index:35}
+  .tools-pop.aberto{display:flex}.tools-pop button{text-align:left;border:none;background:transparent}
+  .danger-zone{border:1px solid #5b2323;border-radius:12px;padding:16px;margin-top:32px}.danger-zone h3{color:var(--danger);margin-bottom:8px}
+  .nota{color:var(--muted);font-size:12px;line-height:1.6;margin-top:16px}.hidden{display:none!important}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}.lightbox.aberto{display:flex}
+  .lightbox img{max-width:94vw;max-height:78vh;border-radius:12px}.lb-titulo{margin-top:14px;font-weight:600}.lb-fechar{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%}
+  #molduraCorte{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:#111;border-radius:8px;margin-top:8px;touch-action:none}
+  #molduraCorte img{position:absolute;max-width:none;user-select:none;pointer-events:none}
+  #selCorte{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}
+  #selCorte .alca{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--accent);border:2px solid #111}
+  #selCorte .alca[data-canto="nw"]{left:-16px;top:-16px}#selCorte .alca[data-canto="ne"]{right:-16px;top:-16px}
+  #selCorte .alca[data-canto="sw"]{left:-16px;bottom:-16px}#selCorte .alca[data-canto="se"]{right:-16px;bottom:-16px}
+  .corte-dica{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5}
+  #relatorio{display:none}body.imprimindo>*:not(#relatorio){display:none!important}body.imprimindo{background:#fff}body.imprimindo #relatorio{display:block;color:#111}
+  body.imprimindo #relatorio table{width:100%;border-collapse:collapse}body.imprimindo #relatorio th,body.imprimindo #relatorio td{border:1px solid #999;padding:5px 7px;text-align:left}
 </style>
 </head>
 <body>
-  <canvas id="matrix" aria-hidden="true"></canvas>
-  <header class="brand">
+    <header class="brand">
     <img class="logo" src="data:image/webp;base64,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" alt="Logo Eu Coleciono!">
     <div>
       <h1>Eu Coleciono!</h1>
-      <p class="sub">Cadastre seu acervo — DVDs, Blu-rays e jogos, tudo num lugar só.</p>
-    </div>
-  </header>
+      <p class="sub">Seu acervo físico, organizado.</p>
+    </div><div class="spacer"></div><button class="btn-primary" id="btnAdicionar" type="button">Adicionar item</button><div class="tools-menu"><button id="btnFerramentas" type="button" aria-label="Ferramentas">Ferramentas</button><div class="tools-pop" id="toolsPop"></div></div></header>
 
   <main>
   <div class="card" id="intro">
-    <h2>📦 O que é isso?</h2>
+    <h2>O que é isso?</h2>
     <p style="color:#ccc;font-size:.95rem;line-height:1.6;">O <b>Eu Coleciono!</b> é um catálogo gratuito pra quem coleciona filmes, séries e jogos. Sem conta, sem senha e sem cadastro: você abre o link, cadastra seus itens com foto e vê tudo organizado por plataforma, com busca e totais. Seus dados ficam salvos só no seu navegador — faça o backup em JSON de vez em quando pra não perder nada.</p>
     <div class="tools" style="margin:12px 0 0;">
-      <button class="btn-sec" id="btnDemo">👀 Ver um exemplo</button>
-      <button class="btn-sec" id="btnZerar">🧹 Começar do zero</button>
-      <button class="btn-sec" id="btnFinalPagina" type="button">⬇️ Final da página</button>
+      <button class="btn-sec" id="btnDemo">Ver um exemplo</button>
     </div>
   </div>
 
   <div class="busca-linha">
-    <input id="busca" class="busca-topo" type="search" placeholder="🔍 Buscar na sua coleção..." aria-label="Buscar na sua coleção">
-    <button class="btn-buscar" id="btnBuscar" type="button">Buscar</button>
+    <input id="busca" class="busca-topo" type="search" placeholder="Buscar título, formato ou plataforma" aria-label="Buscar na sua coleção">
   </div>
 
   <div class="totais">
-    <div class="tot"><b id="tTotal">0</b><span>itens no total</span></div>
+    <div class="tot"><b id="tTotal">0</b><span>itens</span></div>
     <div class="tot"><b id="tExemplares">0</b><span>exemplares</span></div>
-    <div class="tot"><b id="tDiscos">0</b><span>discos no total</span></div>
-    <div class="tot"><b id="tCartuchos">0</b><span>cartuchos</span></div>
-    <div class="tot"><b id="tFalta">0</b><span>temporadas faltando</span></div>
+    <div class="tot"><b id="tDiscos">0</b><span>discos</span></div>
+    <button class="tot" id="metricFalta" type="button"><b id="tFalta">0</b><span>temporadas faltando</span></button>
   </div>
-  <div class="totais2">
-    <div class="tot"><b id="tFilmes">0</b><span>filmes</span></div>
     <div class="tot"><b id="tSeries">0</b><span>séries</span></div>
     <div class="tot"><b id="tJogos">0</b><span>jogos</span></div>
     <div class="tot"><b id="tMusicas">0</b><span>músicas</span></div>
@@ -146,8 +121,7 @@
     <div class="tot"><b id="tAcessorios">0</b><span>acessórios</span></div>
   </div>
 
-  <div class="card">
-    <h2 id="formTitle">➕ Adicionar item</h2>
+  <div class="drawer" id="drawer"><div class="drawer-bg" id="drawerBg"></div><div class="drawer-panel"><h2 id="formTitle">Adicionar item</h2>
     <form id="form">
       <input type="hidden" id="editId" value="">
       <label for="fTitulo">Título *</label>
@@ -216,8 +190,8 @@
 
       <label>Foto (opcional)</label>
       <div class="foto-btns">
-        <button class="btn-sec" type="button" id="btnFotoCamera">📷 Tirar foto</button>
-        <button class="btn-sec" type="button" id="btnFotoGaleria">🖼️ Da galeria</button>
+        <button class="btn-sec" type="button" id="btnFotoCamera">Tirar foto</button>
+        <button class="btn-sec" type="button" id="btnFotoGaleria">Da galeria</button>
       </div>
       <label for="tamanhoFoto">Tamanho da foto</label>
       <select id="tamanhoFoto">
@@ -236,7 +210,7 @@
           </div>
         </div>
         <div class="foto-btns">
-          <button class="btn-sec" type="button" id="btnAplicarCorte">✂️ Aplicar corte</button>
+          <button class="btn-sec" type="button" id="btnAplicarCorte">Aplicar corte</button>
           <button class="btn-sec" type="button" id="btnFotoInteira">Usar foto inteira</button>
         </div>
         <p class="corte-dica">Arraste os cantos dourados para ajustar o tamanho do corte e arraste o meio para mover. O quadrado pode cobrir a foto inteira.</p>
@@ -248,8 +222,7 @@
 
       <button class="btn-add" type="submit">Salvar item</button>
       <button class="btn-sec hidden" type="button" id="btnCancelar" style="width:100%;margin-top:8px;">Cancelar edição</button>
-    </form>
-  </div>
+    </form></div></div>
 
   <div class="filtros" id="filtrosTipo">
     <button class="chip on" data-tipo="todos">Todos</button>
@@ -262,21 +235,21 @@
   </div>
   <div class="filtros" id="filtrosGrupo"></div>
 
-  <h3 class="sec-title">⚠️ Temporadas que faltam</h3>
+  <h3 class="sec-title">Temporadas faltando</h3>
   <div id="faltas"></div>
 
-  <h3 class="sec-title">📦 Meus itens</h3>
+  <h3 class="sec-title">Meus itens</h3>
   <div id="lista"></div>
 
-  <div class="tools" id="ferramentas">
-    <button class="btn-sec" id="btnExport">⬇️ Backup (JSON)</button>
-    <button class="btn-sec" id="btnCSV">⬇️ Exportar CSV (Excel)</button>
-    <button class="btn-sec" id="btnPDF">📄 Relatório PDF</button>
-    <button class="btn-sec" id="btnImport">⬆️ Restaurar backup</button>
+  <div class="hidden" id="ferramentas">
+    <button class="btn-sec" id="btnExport">Fazer backup</button>
+    <button class="btn-sec" id="btnCSV">Exportar CSV</button>
+    <button class="btn-sec" id="btnPDF">Relatório PDF</button>
+    <button class="btn-sec" id="btnImport">Restaurar backup</button>
     <input type="file" id="fileImport" accept=".json" class="hidden">
   </div>
 
-  <p class="nota">Seus dados ficam salvos neste navegador, no aparelho onde você abrir o site — nada vai pra nenhum servidor. Abra sempre pelo mesmo navegador e faça o backup (botão acima) de vez em quando, pra não perder nada. O site funciona offline depois de carregado. As fotos são comprimidas pra ocupar pouco espaço, mas cada foto aumenta o tamanho do backup.</p>
+  <div class="danger-zone"><h3>Zona de perigo</h3><p class="nota">Apagar tudo remove o catálogo deste navegador. Faça backup antes.</p><button class="danger" id="btnZerar" type="button">Apagar tudo</button></div><p class="nota">Seus dados ficam salvos neste navegador, no aparelho onde você abrir o site — nada vai pra nenhum servidor. Abra sempre pelo mesmo navegador e faça o backup (botão acima) de vez em quando, pra não perder nada. O site funciona offline depois de carregado. As fotos são comprimidas pra ocupar pouco espaço, mas cada foto aumenta o tamanho do backup.</p>
   <p class="nota">Eu Coleciono! — feito por um colecionador, pra colecionadores.</p>
 
   <div id="relatorio"></div>
@@ -636,16 +609,9 @@
     var musicas = itens.filter(function (i) { return i.tipo === "musica"; }).length;
     var consoles = itens.filter(function (i) { return i.tipo === "console"; }).length;
     var acessorios = itens.filter(function (i) { return i.tipo === "acessorio"; }).length;
-    $("tTotal").textContent = total;
-    $("tExemplares").textContent = exemplares;
-    $("tDiscos").textContent = discos;
-    $("tCartuchos").textContent = cartuchos;
-    $("tFilmes").textContent = filmes;
-    $("tSeries").textContent = series;
-    $("tJogos").textContent = jogos;
-    $("tMusicas").textContent = musicas;
-    $("tConsoles").textContent = consoles;
-    $("tAcessorios").textContent = acessorios;
+    $("tTotal").textContent = total.toLocaleString("pt-BR");
+    $("tExemplares").textContent = exemplares.toLocaleString("pt-BR");
+    $("tDiscos").textContent = (discos+cartuchos).toLocaleString("pt-BR");
     $("tFalta").textContent = faltas().reduce(function (a, f) { return a + f.faltando.length; }, 0);
   }
 
@@ -716,7 +682,7 @@
     if ((parseInt(i.quantidade, 10) || 1) > 1) linhas.push('<span class="badge">' + esc(i.quantidade) + ' exemplares</span>');
     var meta = "Estado: " + esc(i.estado || "—");
     if (i.obs) meta += "<br>" + esc(i.obs);
-    var fotoHtml = i.imagem ? '<img class="foto" src="' + esc(i.imagem) + '" alt="Foto de ' + esc(i.titulo) + '" data-id="' + i.id + '">' : '<div class="foto-ph">' + (EMOJI_TIPO[i.tipo] || "📦") + '</div>';
+    var fotoHtml = '<div class="capa-wrap">' + (i.imagem ? '<img class="foto" loading="lazy" src="' + esc(i.imagem) + '" alt="Foto de ' + esc(i.titulo) + '" data-id="' + i.id + '">' : '<div class="foto-ph">Sem capa</div>') + '<span class="badge-formato">' + esc(i.formato) + '</span></div>';
     return '<div class="item">' + fotoHtml + '<div class="item-body"><div class="titulo">' + esc(i.titulo) + '</div>' +
       linhas.join("") + '<div class="meta">' + meta + '</div>' +
       '<div class="acoes"><button data-editar="' + i.id + '">Editar</button>' +
@@ -748,7 +714,7 @@
 
     var box = $("lista");
     if (!lista.length) {
-      box.innerHTML = '<p class="vazio">Nenhum item encontrado.<br>Ajuste a busca ou os filtros 👆</p>';
+      box.innerHTML = '<p class="vazio">Nenhum item encontrado.<br>Ajuste a busca ou os filtros.</p>';
       return;
     }
     var porGrupo = {};
@@ -766,12 +732,13 @@
     }).join("");
   }
 
-  function render() { totais(); renderFaltas(); renderChipsGrupo(); renderLista(); }
+  function render() { totais(); renderFaltas(); renderChipsGrupo(); renderChipsTipo(); renderLista(); var intro=$("intro"); if(intro) intro.classList.toggle("hidden", itens.length>0); }
+  function renderChipsTipo(){ var nomes={todos:"Todos",filme:"Filmes",serie:"Séries",jogo:"Jogos",musica:"Músicas",console:"Consoles",acessorio:"Acessórios"}; document.querySelectorAll("#filtrosTipo .chip").forEach(function(c){ var t=c.dataset.tipo; var n=t==="todos"?itens.length:itens.filter(function(i){return i.tipo===t;}).length; c.textContent=nomes[t]+" ("+n.toLocaleString("pt-BR")+")"; c.classList.toggle("on", filtroTipo===t); c.style.display=(t!=="todos"&&n===0)?"none":""; }); }
 
   function limparForm() {
     $("form").reset();
     $("editId").value = "";
-    $("formTitle").textContent = "➕ Adicionar item";
+    $("formTitle").textContent = "Adicionar item";
     $("btnCancelar").classList.add("hidden");
     $("fDiscos").value = "1";
     $("fQtd").value = "1";
@@ -887,10 +854,10 @@
       dados.id = "id" + Date.now().toString(36) + Math.floor(Math.random() * 1000);
       itens.push(dados);
     }
-    salvar(); limparForm(); render();
+    salvar(); limparForm(); fecharDrawer(); render();
   });
 
-  $("btnCancelar").addEventListener("click", limparForm);
+  $("btnCancelar").addEventListener("click", function(){ limparForm(); fecharDrawer(); });
 
   $("lista").addEventListener("click", function (e) {
     var b = e.target.closest("button");
@@ -919,9 +886,9 @@
         $("fotoPreview").src = ""; $("fotoPreview").classList.add("hidden");
         $("btnRemoverFoto").classList.add("hidden");
       }
-      $("formTitle").textContent = "✏️ Editando item";
+      $("formTitle").textContent = "Editando item";
       $("btnCancelar").classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      abrirDrawer();
     }
     if (b.dataset.excluir) {
       var titulo = (itens.find(function (x) { return x.id === b.dataset.excluir; }) || {}).titulo;
@@ -934,8 +901,7 @@
 
   $("busca").addEventListener("input", renderLista);
   function irParaResultados() { renderLista(); $("busca").blur(); document.getElementById("lista").scrollIntoView({ behavior: "smooth", block: "start" }); }
-  $("btnBuscar").addEventListener("click", irParaResultados);
-  $("busca").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); irParaResultados(); } });
+    $("busca").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); irParaResultados(); } });
   $("filtrosGrupo").addEventListener("click", function (e) {
     var b = e.target.closest(".chip");
     if (!b) return;
@@ -969,7 +935,7 @@
 
   $("btnZerar").addEventListener("click", function () {
     if (!itens.length) return;
-    if (confirm("Apagar todos os itens cadastrados neste navegador? Faça um backup antes se quiser guardar.")) {
+    if (prompt("Apagar todos os itens deste navegador? Digite APAGAR para confirmar. Faça backup antes.") === "APAGAR") {
       itens = []; salvar(); render();
     }
   });
@@ -1075,51 +1041,19 @@
     e.target.value = "";
   });
 
-  // Chuva de letras estilo Matrix ao fundo (só enfeite, não atrapalha o uso).
-  (function () {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var canvas = document.getElementById("matrix");
-    var ctx = canvas.getContext("2d");
-    var letras = "アイウエオカキクケコサシスセソタチツテト0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$#%&@";
-    var tamanho = 16;
-    var colunas = [];
-    function ajustar() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      var n = Math.ceil(canvas.width / tamanho);
-      colunas = [];
-      for (var i = 0; i < n; i++) colunas[i] = Math.floor(Math.random() * -40);
-      ctx.fillStyle = "#121212";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    ajustar();
-    window.addEventListener("resize", ajustar);
-    var intervalo = window.innerWidth < 560 ? 100 : 66;
-    setInterval(function () {
-      if (document.hidden) return;
-      ctx.fillStyle = "rgba(18, 18, 18, 0.08)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.font = tamanho + "px monospace";
-      ctx.fillStyle = "#00ff41";
-      for (var i = 0; i < colunas.length; i++) {
-        var ch = letras[Math.floor(Math.random() * letras.length)];
-        ctx.fillText(ch, i * tamanho, colunas[i] * tamanho);
-        if (colunas[i] * tamanho > canvas.height && Math.random() > 0.975) colunas[i] = Math.floor(Math.random() * -20);
-        colunas[i]++;
-      }
-    }, intervalo);
-  })();
 
+  function abrirDrawer(){ $("drawer").classList.add("aberto"); document.body.style.overflow="hidden"; setTimeout(function(){$("fTitulo").focus();},50); }
+  function fecharDrawer(){ $("drawer").classList.remove("aberto"); document.body.style.overflow=""; }
+  window.abrirDrawer=abrirDrawer;
+  $("btnAdicionar").addEventListener("click", function(){ limparForm(); abrirDrawer(); });
+  $("drawerBg").addEventListener("click", fecharDrawer);
+  $("btnFerramentas").addEventListener("click", function(){ var pop=$("toolsPop"); if(!pop.children.length){ ["btnExport","btnCSV","btnPDF","btnImport"].forEach(function(id){ pop.appendChild($(id)); }); pop.appendChild($("fileImport")); } pop.classList.toggle("aberto"); });
+  $("metricFalta").addEventListener("click", function(){ document.getElementById("faltas").scrollIntoView({behavior:"smooth"}); });
+  document.addEventListener("keydown", function(e){ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); $("busca").focus(); } if(e.key==="Escape"){ fecharDrawer(); $("toolsPop").classList.remove("aberto"); } });
   atualizarFormato();
   render();
   carregarItens();
 })();
-  var btnFinal = document.getElementById("btnFinalPagina");
-  if (btnFinal) btnFinal.addEventListener("click", function () {
-    var alvo = document.getElementById("ferramentas");
-    if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
-    else window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  });
 </script>
 </body>
 </html>
