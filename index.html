@@ -651,10 +651,20 @@
 
   function nomeSerie(titulo) {
     return titulo
-      .replace(/[:\-–]\s*(a\s+)?(primeira|segunda|terceira|quarta|quinta|sexta|sétima|oitava|nona|décima|1ª|2ª|3ª|4ª|5ª|6ª|7ª|8ª|9ª|10ª)\s+temporada(\s+completa)?$/i, "")
-      .replace(/[:\-–]\s*viva um novo dia$/i, "")
+      .replace(/\s*—.*$/, "")
+      .replace(/[:\-–]\s*(a\s+)?(primeira|segunda|terceira|quarta|quinta|sexta|sétima|oitava|nona|décima(\s+primeira|\s+segunda)?|1ª|2ª|3ª|4ª|5ª|6ª|7ª|8ª|9ª|10ª|11ª|12ª)\s+(e\s+última\s+)?temporada(\s+completa|\s+final)?(\s*[\-–]\s*parte\s+(um|dois))?$/i, "")
+      .replace(/[:\-–]\s*(a\s+)?temporada\s+(final|um)$/i, "")
+      .replace(/[:\-–]\s*(a\s+)?última\s+temporada$/i, "")
+      .replace(/[:\-–]\s*(a\s+)?série\s+completa$/i, "")
+      .replace(/[:\-–]\s*collection$/i, "")
+      .replace(/[:\-–]\s*edição\s+especial$/i, "")
       .replace(/[:\-–]\s*temporadas?\s+\d+\s+a\s+\d+(\s+completas?)?$/i, "")
+      .replace(/[:\-–]\s*temporadas?\s+[\d,\s e]+$/i, "")
+      .replace(/[:\-–]\s*as\s+cinco\s+temporadas\s+completas$/i, "")
+      .replace(/[:\-–]\s*as\s+dez\s+temporadas\s+completas$/i, "")
       .replace(/[:\-–]\s*temporada\s+\d+$/i, "")
+      .replace(/[:\-–]\s*viva um novo dia$/i, "")
+      .replace(/\s+\d+$/, "")
       .trim();
   }
 
@@ -667,6 +677,7 @@
       if (!porSerie[chave]) porSerie[chave] = { titulo: nome, total: parseInt(i.totalTemp, 10), tenho: [] };
       var t = parseInt(i.temporada, 10);
       if (t) porSerie[chave].tenho.push(t);
+      if (/série completa|as dez temporadas|collection/i.test(i.titulo)) for (var c = 1; c <= porSerie[chave].total; c++) porSerie[chave].tenho.push(c);
       var faixa = i.titulo.match(/temporadas?\s+(\d+)\s+a\s+(\d+)/i);
       if (faixa) for (var n = parseInt(faixa[1], 10); n <= parseInt(faixa[2], 10); n++) porSerie[chave].tenho.push(n);
     });
