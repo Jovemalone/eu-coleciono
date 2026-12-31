@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B0B0F">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <title>Eu Coleciono! — Cadastre seu acervo</title>
 <meta name="description" content="Eu Coleciono! é um catálogo gratuito para colecionadores de filmes, séries e jogos. Cadastre seus DVDs, Blu-rays e games com foto, organize por plataforma e veja seus totais — sem conta e sem cadastro.">
 <meta property="og:type" content="website">
@@ -1085,6 +1091,13 @@
   render();
   carregarItens();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
