@@ -47,10 +47,10 @@
   .sec-title{font-size:16px;margin:24px 0 12px}
   .grupo-titulo{font-size:16px;margin:24px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
   .grupo-titulo span{color:var(--muted);font-weight:400;font-size:13px}
-  .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+  .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;align-items:stretch}
   @media(min-width:640px){.grade{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media(min-width:980px){.grade{grid-template-columns:repeat(6,minmax(0,1fr))}}
-  .item{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .item{display:flex;flex-direction:column;height:100%;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
   .item:hover{transform:translateY(-2px);transition:.15s}
   .capa-wrap{position:relative;flex:0 0 auto;width:100%;aspect-ratio:2/3;overflow:hidden;background:var(--elev)}
   .item .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;cursor:zoom-in}
@@ -61,7 +61,8 @@
   .badges{min-width:0;height:56px;overflow:hidden}
   .badge{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:11px;background:var(--elev);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 6px;margin:4px 4px 0 0}
   .meta{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5;overflow-wrap:anywhere;height:54px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-  .acoes{display:flex;gap:6px;margin-top:auto;padding-top:8px}.acoes button{padding:6px 10px;font-size:12px}.danger{color:var(--danger)}
+  .acoes{display:flex;gap:6px;margin-top:auto;padding-top:8px}.acoes button{flex:1;padding:6px 10px;font-size:12px;white-space:nowrap}.danger{color:var(--danger)}
+  @media(max-width:560px){.brand h1{font-size:17px;white-space:nowrap}.brand .sub{display:none}header.brand{gap:8px}header.brand button{padding:8px 10px;font-size:13px;white-space:nowrap}}
   .falta{background:#221a08;border:1px solid #574410;border-radius:12px;padding:12px;margin-bottom:8px}.falta b{color:var(--warn)}.falta .q{color:var(--muted);font-size:13px;margin-top:4px}
   .vazio{text-align:center;color:var(--muted);padding:32px 10px;line-height:1.6}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
@@ -89,7 +90,7 @@
   #relatorio{display:none}body.imprimindo>*:not(#relatorio){display:none!important}body.imprimindo{background:#fff}body.imprimindo #relatorio{display:block;color:#111}
   body.imprimindo #relatorio table{width:100%;border-collapse:collapse}body.imprimindo #relatorio th,body.imprimindo #relatorio td{border:1px solid #999;padding:5px 7px;text-align:left}
 </style>
-<!-- grade-fixa-20261228-2036 -->
+<!-- grade-fixa-20261228-2036 grade-westworld-20261231 -->
 </head>
 <body>
     <header class="brand">
@@ -385,9 +386,22 @@
         itens.forEach(function (i) { if (!ids[i.id]) dados.push(i); });
       }
       itens = dados;
+      // Correção Westworld (31/12/2026): T1+T2 na coleção; no Brasil só
+      // saiu até a T3 em DVD com legenda, então o faltante é só a T3.
+      var corrigiuWestworld = false;
+      itens.forEach(function (i) {
+        if (/^westworld\b/i.test(i.titulo || "")) {
+          if (parseInt(i.totalTemp, 10) !== 3) { i.totalTemp = "3"; corrigiuWestworld = true; }
+          if (i.obs && /faltam temporadas 3 e 4/i.test(i.obs)) {
+            i.obs = i.obs.replace(/coleção incompleta: temporadas 1 e 2 de 4; faltam temporadas 3 e 4\.?/i,
+              "Coleção incompleta: temporadas 1 e 2; falta a temporada 3 (limite do lançamento em DVD no Brasil).");
+            corrigiuWestworld = true;
+          }
+        }
+      });
       carregado = true;
       render();
-      if (alteradoAntesDeCarregar) salvar();
+      if (alteradoAntesDeCarregar || corrigiuWestworld) salvar();
     });
   }
   var filtroTipo = "todos";
@@ -618,6 +632,10 @@
   function nomeSerie(titulo) {
     return titulo
       .replace(/\s*—.*$/, "")
+      // "Westworld: Primeira Temporada: O Labirinto" -> "Westworld"
+      // (temporada com subtítulo depois não pode virar série separada)
+      .replace(/[:\-–]\s*(a\s+)?(primeira|segunda|terceira|quarta|quinta|sexta|sétima|oitava|nona|décima(\s+primeira|\s+segunda)?|\d+ª?)\s+temporada\b.*$/i, "")
+      .replace(/[:\-–]\s*temporada\s+\d+\b.*$/i, "")
       .replace(/[:\-–]\s*(a\s+)?(primeira|segunda|terceira|quarta|quinta|sexta|sétima|oitava|nona|décima(\s+primeira|\s+segunda)?|1ª|2ª|3ª|4ª|5ª|6ª|7ª|8ª|9ª|10ª|11ª|12ª)\s+(e\s+última\s+)?temporada(\s+completa|\s+final)?(\s*[\-–]\s*parte\s+(um|dois))?$/i, "")
       .replace(/[:\-–]\s*(a\s+)?temporada\s+(final|um)$/i, "")
       .replace(/[:\-–]\s*(a\s+)?última\s+temporada$/i, "")
@@ -636,7 +654,7 @@
 
   // Temporadas lançadas em DVD/Blu-ray no Brasil com legenda em português.
   // Temporada que só saiu no exterior, sem legenda, não entra como faltante.
-  var LIMITES_BR = { "house of cards": 5 };
+  var LIMITES_BR = { "house of cards": 5, "westworld": 3 };
   var NUMEROS_PT = { uma:1, duas:2, "três":3, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12 };
 
   function faltas() {
